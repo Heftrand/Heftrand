@@ -11,7 +11,8 @@ import { boxBlocks, columnWidths, defaultPassMark, isPassMark, maxImageHeight, m
 import { t } from "../i18n";
 import { ColumnsCleanup, rememberPointsLabel } from "./blocks";
 import { imageUrl } from "./images";
-import { editValue, editValueAndWidth, type EditOptions } from "./popover";
+import { movePoint, parseFigure, renderFigure } from "./figure";
+import { editText, editValue, editValueAndWidth, type EditOptions } from "./popover";
 
 type GetPos = () => number | undefined;
 
@@ -32,7 +33,7 @@ const styleAttributes = () => Object.fromEntries(styleKeys.map(key => [key, {
 export const Task = Node.create({
 	name: "task",
 	group: "block",
-	content: "(paragraph|choice|subtasks|bulletList|timeline|note|lines|table|qr|image|columns)+",
+	content: "(paragraph|choice|subtasks|bulletList|timeline|note|lines|table|qr|image|figure|columns)+",
 	defining: true,
 	addAttributes() {
 		return { points: { default: 0 }, label: { default: "" }, ...styleAttributes() };
@@ -459,6 +460,111 @@ export const Qr = Node.create({
 				},
 				stopEvent: event => tools.contains(event.target as globalThis.Node),
 				ignoreMutation: mutation => tools.contains(mutation.target),
+			};
+		};
+	},
+});
+
+/** Draws the figure, or what is wrong with its text, which only the editor shows. */
+function showFigure(drawing: HTMLElement, errors: HTMLElement, source: string, handles: boolean) {
+	const figure = parseFigure(source);
+	drawing.innerHTML = renderFigure(figure, { handles });
+	drawing.dataset.empty = t("Empty figure");
+	errors.replaceChildren(...figure.errors.map(error => {
+		const item = document.createElement("li");
+		item.textContent = t("Line {line}: {message}", error);
+		return item;
+	}));
+}
+
+export const Figure = Node.create({
+	name: "figure",
+	group: "block",
+	atom: true,
+	addAttributes() {
+		return { source: { default: "" } };
+	},
+	parseHTML() {
+		return [{ tag: "div.figure", getAttrs: element => ({ source: element.dataset.source ?? "" }) }];
+	},
+	renderHTML({ node }) {
+		return ["div", { class: "figure", "data-source": node.attrs.source }];
+	},
+	addNodeView() {
+		return ({ node, getPos, editor }) => {
+			const dom = document.createElement("div");
+			dom.className = "figure";
+			const tools = dom.appendChild(document.createElement("span"));
+			tools.className = "figure-tools";
+			tools.contentEditable = "false";
+			const edit = tools.appendChild(document.createElement("button"));
+			edit.type = "button";
+			edit.textContent = t("Edit as text");
+			const drawing = dom.appendChild(document.createElement("div"));
+			drawing.className = "figure-canvas";
+			drawing.title = t("Drag the points to move them");
+			const errors = dom.appendChild(document.createElement("ul"));
+			errors.className = "figure-errors";
+			errors.contentEditable = "false";
+			let source: string = node.attrs.source;
+			showFigure(drawing, errors, source, true);
+			edit.addEventListener("mousedown", event => event.preventDefault());
+			edit.addEventListener("click", async () => {
+				const preview = document.createElement("ul");
+				preview.className = "figure-errors";
+				const text = await editText(editor, edit.getBoundingClientRect(), {
+					label: t("Figure as text"),
+					value: source,
+					hint: t("One element per line, in cm. Ctrl+Enter applies, Esc cancels."),
+					preview: (element, value) => {
+						element.className = "value-preview figure";
+						const canvas = document.createElement("div");
+						showFigure(canvas, preview, value, false);
+						element.replaceChildren(canvas, preview);
+					},
+				});
+				if (text !== null && text !== source) {
+					setAttrs(editor, getPos, { source: text });
+				}
+			});
+			drawing.addEventListener("pointerdown", down => {
+				const handle = (down.target as Element).closest<SVGElement>(".figure-handle");
+				const start = handle && parseFigure(source).points.get(handle.dataset.point!);
+				const matrix = drawing.querySelector("svg")?.getScreenCTM();
+				if (!handle || !start || !matrix) {
+					return;
+				}
+				down.preventDefault();
+				const original = source;
+				const move = (event: PointerEvent) => {
+					source = movePoint(original, handle.dataset.point!, start.x + (event.clientX - down.clientX) / matrix.a, start.y - (event.clientY - down.clientY) / matrix.d);
+					showFigure(drawing, errors, source, true);
+				};
+				const up = () => {
+					window.removeEventListener("pointermove", move);
+					window.removeEventListener("pointerup", up);
+					if (source !== original) {
+						setAttrs(editor, getPos, { source });
+					}
+				};
+				window.addEventListener("pointermove", move);
+				window.addEventListener("pointerup", up);
+			});
+			return {
+				dom,
+				update: updated => {
+					if (updated.type !== node.type) {
+						return false;
+					}
+					node = updated;
+					if (updated.attrs.source !== source) {
+						source = updated.attrs.source;
+						showFigure(drawing, errors, source, true);
+					}
+					return true;
+				},
+				stopEvent: event => tools.contains(event.target as globalThis.Node) || !!(event.target as Element).closest?.(".figure-handle"),
+				ignoreMutation: () => true,
 			};
 		};
 	},
@@ -1460,6 +1566,7 @@ export const extensions = [
 	TableCell.extend({ content: "paragraph", addAttributes: alignedCell, addKeyboardShortcuts: newLineInCell }),
 	Circle,
 	Qr,
+	Figure,
 	Image,
 	Choice,
 	ChoiceItem,
