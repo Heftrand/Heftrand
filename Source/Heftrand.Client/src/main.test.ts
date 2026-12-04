@@ -339,19 +339,17 @@ describe("blocks menu", () => {
 		expect(server.show("other", "Physics/styles.md")).toContain(`Look at the picture.\n\n![](${src}){width=50}\n`);
 	});
 
-	it("adds tasks without points and counts only the points turned on in the block tools", () => {
+	it("adds tasks without points and turns them on in the block tools", () => {
 		editor.commands.setContent("<p>Before.</p>");
 		editor.commands.setTextSelection(2);
 		click("[data-command=task]");
 
 		expect(editor.getJSON().content![1].attrs!.points).toBe(0);
-		expect(element("sheet-footer").hidden).toBe(true);
 		editor.commands.setNodeSelection(editor.state.doc.child(0).nodeSize);
 		expect(element("block-points").hidden).toBe(false);
 		click("#block-points");
 		expect(element("block-points").getAttribute("aria-pressed")).toBe("true");
-		expect(element("total").textContent).toBe("1");
-		expect(element("sheet-footer").hidden).toBe(false);
+		expect(editor.getJSON().content![1].attrs!.points).toBe(1);
 		editor.commands.setNodeSelection(0);
 		expect(element("block-points").hidden).toBe(true);
 	});

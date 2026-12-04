@@ -1310,21 +1310,6 @@ pre.raw {
 	padding: 0.5rem;
 }
 
-.sheet-footer[hidden] {
-	display: none;
-}
-
-.sheet-footer {
-	margin-top: 2rem;
-	padding-top: 0.5rem;
-	border-top: 1px solid var(--line);
-}
-
-.blank {
-	display: inline-block;
-	width: 3rem;
-	border-bottom: 1px solid var(--ink);
-}
 
 dialog {
 	width: min(32rem, 90vw);

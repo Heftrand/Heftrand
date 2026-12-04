@@ -62,24 +62,12 @@ function queue<T>(work: () => Promise<T>): Promise<T> {
 }
 
 function changed() {
-	updateTotal();
 	if (loading || !repository) {
 		return;
 	}
 	setStatus("Unsaved changes", "pending");
 	clearTimeout(saveTimer);
 	saveTimer = window.setTimeout(() => void save(), 800);
-}
-
-function updateTotal() {
-	let total = 0;
-	editor.state.doc.descendants(node => {
-		if (node.type.name === "task") {
-			total += Number(node.attrs.points) || 0;
-		}
-	});
-	element("total").textContent = String(total);
-	element("sheet-footer").hidden = total === 0;
 }
 
 function currentMarkdown(): string {
@@ -176,7 +164,6 @@ function load(markdown: string) {
 	loading = true;
 	editor.commands.setContent(worksheet.content);
 	loading = false;
-	updateTotal();
 }
 
 function showPrintDetails() {
