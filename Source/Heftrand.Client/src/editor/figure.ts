@@ -16,30 +16,37 @@ export interface Point {
 	x: number;
 	y: number;
 	hidden: boolean;
+	/** The line of the source that names the point, counted from 0. */
+	line: number;
 }
 
 type Direction = { point: string } | { degrees: number };
 
-type Shape =
+type ShapeData =
 	| { kind: "segment"; from: string; to: string; label: string }
 	| { kind: "ray" | "line"; from: string; toward: Direction; length: number }
 	| { kind: "polygon"; points: string[]; sides: boolean }
 	| { kind: "circle"; center: string; radius: number }
-	| { kind: "angle"; vertex: string; from: Direction; to: Direction; reflex: boolean; right: boolean; label?: string; solution?: string }
-	| { kind: "text"; at: Point | string; text: string };
+	| { kind: "angle"; vertex: string; from: Direction; to: Direction; reflex: boolean; right: boolean; corner: boolean; label?: string; solution?: string }
+	| { kind: "text"; at: { x: number; y: number } | string; text: string };
+
+/** An element of the figure and the line of the source it is written in, counted from 0. */
+export type Shape = ShapeData & { line: number };
 
 const defaultLength = 3;
+const tokenPattern = /([\w-]+)=(?:"([^"]*)"|([^\s"]+))|"([^"]*)"|\(([^)]*)\)|(\S+)/g;
+const degreesPattern = /^(-?\d+(?:\.\d+)?)°?$/;
 
 export function parseFigure(source: string): Figure {
 	const figure: Figure = { points: new Map(), shapes: [], grid: false, errors: [] };
 	source.split("\n").forEach((text, index) => {
-		const tokens = [...text.matchAll(/([\w-]+)="([^"]*)"|"([^"]*)"|\(([^)]*)\)|(\S+)/g)].map(([, key, value, quoted, pair, word]) =>
-			key !== undefined ? { key, value } : quoted !== undefined ? { quoted } : pair !== undefined ? { pair } : { word });
+		const tokens = [...text.matchAll(tokenPattern)].map(([, key, value, bare, quoted, pair, word]) =>
+			key !== undefined ? { key, value: value ?? bare } : quoted !== undefined ? { quoted } : pair !== undefined ? { pair } : { word });
 		if (tokens.length === 0 || tokens[0].word?.startsWith("//")) {
 			return;
 		}
 		try {
-			readLine(figure, tokens);
+			readLine(figure, tokens, index);
 		} catch (error) {
 			figure.errors.push({ line: index + 1, message: (error as Error).message });
 		}
@@ -49,7 +56,8 @@ export function parseFigure(source: string): Figure {
 
 type Token = { key?: string; value?: string; quoted?: string; pair?: string; word?: string };
 
-function readLine(figure: Figure, tokens: Token[]) {
+function readLine(figure: Figure, tokens: Token[], line: number) {
+	const add = (shape: ShapeData) => figure.shapes.push({ ...shape, line });
 	const words = tokens.filter(token => token.word !== undefined).map(token => token.word!);
 	const quoted = tokens.find(token => token.quoted !== undefined)?.quoted;
 	const option = (name: string) => tokens.find(token => token.key === name)?.value;
@@ -60,7 +68,7 @@ function readLine(figure: Figure, tokens: Token[]) {
 		return name;
 	};
 	const direction = (word: string | undefined): Direction => {
-		const degrees = /^(-?\d+(?:\.\d+)?)°?$/.exec(word ?? "");
+		const degrees = degreesPattern.exec(word ?? "");
 		return degrees ? { degrees: Number(degrees[1]) } : { point: point(word) };
 	};
 	const number = (text: string | undefined, fallback?: number) => {
@@ -75,16 +83,16 @@ function readLine(figure: Figure, tokens: Token[]) {
 		if (!/^[A-Za-z][A-Za-z0-9']*$/.test(command)) {
 			throw new Error(t("Points are named with letters, like A or P1"));
 		}
-		figure.points.set(command, { ...coordinates(tokens[2].pair), hidden: words.includes("hidden") });
+		figure.points.set(command, { ...coordinates(tokens[2].pair), hidden: words.includes("hidden"), line });
 		return;
 	}
 	switch (command) {
 		case "segment":
-			figure.shapes.push({ kind: "segment", from: point(rest[0]), to: point(rest[1]), label: quoted ?? "" });
+			add({ kind: "segment", from: point(rest[0]), to: point(rest[1]), label: quoted ?? "" });
 			return;
 		case "ray":
 		case "line":
-			figure.shapes.push({ kind: command, from: point(rest[0]), toward: direction(rest[1]), length: number(option("length"), defaultLength) });
+			add({ kind: command, from: point(rest[0]), toward: direction(rest[1]), length: number(option("length"), defaultLength) });
 			return;
 		case "triangle":
 		case "polygon": {
@@ -92,11 +100,11 @@ function readLine(figure: Figure, tokens: Token[]) {
 			if (names.length < 3 || (command === "triangle" && names.length !== 3)) {
 				throw new Error(command === "triangle" ? t("A triangle needs three points") : t("A polygon needs at least three points"));
 			}
-			figure.shapes.push({ kind: "polygon", points: names, sides: rest.includes("sides") });
+			add({ kind: "polygon", points: names, sides: rest.includes("sides") });
 			return;
 		}
 		case "circle":
-			figure.shapes.push({ kind: "circle", center: point(rest[0]), radius: number(rest[1]) });
+			add({ kind: "circle", center: point(rest[0]), radius: number(rest[1]) });
 			return;
 		case "angle":
 		case "right-angle": {
@@ -105,17 +113,17 @@ function readLine(figure: Figure, tokens: Token[]) {
 			const solution = option("solution");
 			if (rest.length === 1 && right) {
 				const corner = cornerOf(figure, point(rest[0]));
-				figure.shapes.push({ kind: "angle", vertex: rest[0], from: { point: corner[0] }, to: { point: corner[1] }, reflex: false, right, label, solution });
+				add({ kind: "angle", vertex: rest[0], from: { point: corner[0] }, to: { point: corner[1] }, reflex: false, right, corner: true, label, solution });
 			} else if (/^-?\d/.test(rest[1] ?? "")) {
-				figure.shapes.push({ kind: "angle", vertex: point(rest[0]), from: direction(rest[1]), to: direction(rest[2]), reflex: true, right, label, solution });
+				add({ kind: "angle", vertex: point(rest[0]), from: direction(rest[1]), to: direction(rest[2]), reflex: true, right, corner: false, label, solution });
 			} else {
-				figure.shapes.push({ kind: "angle", vertex: point(rest[1]), from: { point: point(rest[0]) }, to: { point: point(rest[2]) }, reflex: false, right, label, solution });
+				add({ kind: "angle", vertex: point(rest[1]), from: { point: point(rest[0]) }, to: { point: point(rest[2]) }, reflex: false, right, corner: false, label, solution });
 			}
 			return;
 		}
 		case "text": {
-			const at = tokens[1]?.pair !== undefined ? { ...coordinates(tokens[1].pair), hidden: false } : point(rest[0]);
-			figure.shapes.push({ kind: "text", at, text: quoted ?? "" });
+			const at = tokens[1]?.pair !== undefined ? coordinates(tokens[1].pair) : point(rest[0]);
+			add({ kind: "text", at, text: quoted ?? "" });
 			return;
 		}
 		case "grid":
@@ -154,13 +162,174 @@ export function movePoint(source: string, name: string, x: number, y: number): s
 	}).join("\n");
 }
 
+/** Rewrites one line of the source token by token, keeping the rest of what the teacher wrote in it. */
+export function editLine(source: string, line: number, edit: (tokens: string[]) => string[]): string {
+	const lines = source.split("\n");
+	lines[line] = edit([...lines[line].matchAll(tokenPattern)].map(match => match[0])).join(" ");
+	return lines.join("\n");
+}
+
+const quote = (text: string) => `"${text.replace(/"/g, "'")}"`;
+
+/** Sets the text in quotes among a line's tokens, before its options, or removes it when undefined. */
+export function withQuoted(tokens: string[], text: string | undefined): string[] {
+	const rest = tokens.filter(token => !token.startsWith("\""));
+	if (text === undefined) {
+		return rest;
+	}
+	const options = rest.findIndex(token => /^[\w-]+=/.test(token));
+	const at = options < 0 ? rest.length : options;
+	return [...rest.slice(0, at), quote(text), ...rest.slice(at)];
+}
+
+/** Sets an option among a line's tokens, or removes it when undefined. */
+export function withOption(tokens: string[], name: string, value: string | undefined): string[] {
+	const rest = tokens.filter(token => !token.startsWith(`${name}=`));
+	return value === undefined ? rest : [...rest, `${name}=${/^[^\s"]+$/.test(value) ? value : quote(value)}`];
+}
+
+export function addLines(source: string, ...lines: string[]): string {
+	return [source.trimEnd(), ...lines].filter(line => line !== "").join("\n");
+}
+
+export function removeLines(source: string, lines: number[]): string {
+	return source.split("\n").filter((_, index) => !lines.includes(index)).join("\n");
+}
+
+/** The first free name of A to Z, then P1, P2 and so on. */
+export function nextPointName(figure: Figure): string {
+	for (let index = 0; ; index++) {
+		const name = index < 26 ? String.fromCharCode(65 + index) : `P${index - 25}`;
+		if (!figure.points.has(name)) {
+			return name;
+		}
+	}
+}
+
+function pointsOf(shape: Shape): string[] {
+	const toward = (direction: Direction) => "point" in direction ? [direction.point] : [];
+	switch (shape.kind) {
+		case "segment": return [shape.from, shape.to];
+		case "ray":
+		case "line": return [shape.from, ...toward(shape.toward)];
+		case "polygon": return shape.points;
+		case "circle": return [shape.center];
+		case "angle": return [shape.vertex, ...toward(shape.from), ...toward(shape.to)];
+		case "text": return typeof shape.at === "string" ? [shape.at] : [];
+	}
+}
+
+/** The line and, when it names a point, every line using that point, so removing them leaves no line broken. */
+export function linesOf(figure: Figure, line: number): number[] {
+	const point = [...figure.points].find(([, candidate]) => candidate.line === line)?.[0];
+	return [line, ...point === undefined ? [] : figure.shapes.filter(shape => pointsOf(shape).includes(point)).map(shape => shape.line)];
+}
+
+const sameDirection = (a: number, b: number) => Math.abs(((a - b) % 360 + 540) % 360 - 180) < 1e-6;
+
+/**
+ * Turns a ray or line given by its direction and sets its length. Angles at its start that were written with
+ * the old direction turn along, so an angle between two rays grows or shrinks as one of them is dragged.
+ */
+export function turnRay(source: string, figure: Figure, line: number, degrees: number, length: number): string {
+	const ray = figure.shapes.find(shape => shape.line === line);
+	if (!ray || (ray.kind !== "ray" && ray.kind !== "line") || !("degrees" in ray.toward)) {
+		return source;
+	}
+	const old = ray.toward.degrees;
+	const turns = ray.kind === "line" ? [[old, degrees], [old + 180, (degrees + 180) % 360]] : [[old, degrees]];
+	let result = editLine(source, line, tokens => withOption(tokens.map((token, index) => index === 2 ? `${degrees}°` : token), "length", length === defaultLength ? undefined : String(length)));
+	for (const shape of figure.shapes) {
+		if (shape.kind === "angle" && shape.vertex === ray.from && !shape.corner) {
+			result = editLine(result, shape.line, tokens => tokens.map((token, index) => {
+				const value = index >= 2 ? degreesPattern.exec(token) : null;
+				const turn = value && turns.find(([from]) => sameDirection(Number(value[1]), from));
+				return turn ? `${turn[1]}°` : token;
+			}));
+		}
+	}
+	return result;
+}
+
+/** Where an angle starts and how wide it is, in degrees counterclockwise. */
+export function angleSpan(figure: Figure, shape: Extract<Shape, { kind: "angle" }>): { from: number; span: number } {
+	const vertex = figure.points.get(shape.vertex)!;
+	let from = directionTo(figure, vertex, shape.from);
+	let span = (directionTo(figure, vertex, shape.to) - from + 360) % 360;
+	if (!shape.reflex && span > 180) {
+		from = (from + span) % 360;
+		span = 360 - span;
+	}
+	return { from, span };
+}
+
+/** The directions in which drawn lines leave a point, each with how it is written. */
+function directionsAt(figure: Figure, name: string): { degrees: number; toward: Direction }[] {
+	const from = figure.points.get(name)!;
+	const result: { degrees: number; toward: Direction }[] = [];
+	const add = (toward: Direction) => {
+		const degrees = directionTo(figure, from, toward);
+		if (!result.some(direction => sameDirection(direction.degrees, degrees))) {
+			result.push({ degrees, toward });
+		}
+	};
+	for (const shape of figure.shapes) {
+		if (shape.kind === "segment" && (shape.from === name || shape.to === name)) {
+			add({ point: shape.from === name ? shape.to : shape.from });
+		} else if ((shape.kind === "ray" || shape.kind === "line") && shape.from === name) {
+			add(shape.toward);
+			if (shape.kind === "line") {
+				add({ degrees: (directionTo(figure, from, shape.toward) + 180) % 360 });
+			}
+		} else if (shape.kind === "polygon" && shape.points.includes(name)) {
+			const index = shape.points.indexOf(name);
+			const count = shape.points.length;
+			add({ point: shape.points[(index + 1) % count] });
+			add({ point: shape.points[(index + count - 1) % count] });
+		}
+	}
+	return result;
+}
+
+/**
+ * The line that marks the angle a click lies in: between the two lines nearest to it on either side,
+ * at the nearest point where two lines meet. Undefined when the click is in no angle.
+ */
+export function angleAt(figure: Figure, click: { x: number; y: number }): string | undefined {
+	let best: { name: string; distance: number; directions: { degrees: number; toward: Direction }[] } | undefined;
+	for (const [name, vertex] of figure.points) {
+		const distance = Math.hypot(click.x - vertex.x, click.y - vertex.y);
+		const directions = directionsAt(figure, name);
+		if (distance > 0.05 && distance < (best?.distance ?? 2.5) && directions.length >= 2) {
+			best = { name, distance, directions };
+		}
+	}
+	if (!best) {
+		return undefined;
+	}
+	const toClick = directionOf(figure.points.get(best.name)!, click);
+	const nearest = (gap: (degrees: number) => number) => best.directions.reduce((a, b) => gap(a.degrees) <= gap(b.degrees) ? a : b);
+	const from = nearest(degrees => (toClick - degrees + 360) % 360);
+	const to = nearest(degrees => (degrees - toClick + 360) % 360);
+	if ("point" in from.toward && "point" in to.toward && (to.degrees - from.degrees + 360) % 360 <= 180) {
+		return `angle ${from.toward.point} ${best.name} ${to.toward.point}`;
+	}
+	const written = (direction: { degrees: number; toward: Direction }) => "degrees" in direction.toward ? direction.toward.degrees : Math.round(direction.degrees);
+	return `angle ${best.name} ${written(from)}° ${written(to)}°`;
+}
+
 interface Options {
-	/** Draws a handle on every point, to drag it. */
+	/** Draws a handle on every point and on the end of every ray given by its direction, to drag them. */
 	handles?: boolean;
+	/** The line of the element drawn as selected. */
+	selected?: number;
+	/** Room around the figure in cm, and at least 5 by 3 cm in all, to draw into. */
+	margin?: number;
 }
 
 const unit = (degrees: number) => ({ x: Math.cos(degrees * Math.PI / 180), y: Math.sin(degrees * Math.PI / 180) });
-const directionOf = (from: { x: number; y: number }, to: { x: number; y: number }) => (Math.atan2(to.y - from.y, to.x - from.x) * 180 / Math.PI + 360) % 360;
+export const directionOf = (from: { x: number; y: number }, to: { x: number; y: number }) => (Math.atan2(to.y - from.y, to.x - from.x) * 180 / Math.PI + 360) % 360;
+const directionTo = (figure: Figure, from: { x: number; y: number }, toward: Direction) => "degrees" in toward ? toward.degrees : directionOf(from, figure.points.get(toward.point)!);
 const escape = (text: string) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
 const n = (value: number) => String(Math.round(value * 1000) / 1000);
 
@@ -178,16 +347,20 @@ export function renderFigure(figure: Figure, options: Options = {}): string {
 		ys.push(p.y - margin, p.y + margin);
 	};
 	const at = (name: string) => figure.points.get(name)!;
-	const along = (from: Point, toward: Direction) => "degrees" in toward ? toward.degrees : directionOf(from, at(toward.point));
+	const along = (from: Point, toward: Direction) => directionTo(figure, from, toward);
 	const line = (a: { x: number; y: number }, b: { x: number; y: number }) => {
 		extend(a);
 		extend(b);
 		parts.push(`<line x1="${n(a.x)}" y1="${n(-a.y)}" x2="${n(b.x)}" y2="${n(-b.y)}"/>`);
 	};
+	let current: number | undefined;
 	const text = (p: { x: number; y: number }, content: string, className: string) => {
 		extend(p, 0.3);
-		labels.push(`<text x="${n(p.x)}" y="${n(-p.y)}" class="${className}">${escape(content)}</text>`);
+		const selected = current !== undefined && current === options.selected ? " figure-selected" : "";
+		const data = current !== undefined ? ` data-line="${current}"` : "";
+		labels.push(`<text x="${n(p.x)}" y="${n(-p.y)}" class="${className}${selected}"${data}>${escape(content)}</text>`);
 	};
+	const ends: string[] = [];
 	const away = new Map<string, { x: number; y: number }>([...figure.points.keys()].map(name => [name, { x: 0, y: 0 }]));
 	const push = (name: string, degrees: number) => {
 		const direction = unit(degrees);
@@ -202,6 +375,8 @@ export function renderFigure(figure: Figure, options: Options = {}): string {
 	const arcsAt = new Map<string, number>();
 
 	for (const shape of figure.shapes) {
+		current = shape.line;
+		parts.push(`<g data-line="${shape.line}"${shape.line === options.selected ? ` class="figure-selected"` : ""}>`);
 		switch (shape.kind) {
 			case "segment": {
 				const a = at(shape.from);
@@ -224,6 +399,9 @@ export function renderFigure(figure: Figure, options: Options = {}): string {
 				const end = { x: from.x + direction.x * reach, y: from.y + direction.y * reach };
 				const start = shape.kind === "line" ? { x: from.x - direction.x * reach, y: from.y - direction.y * reach } : from;
 				line(start, end);
+				if (options.handles && "degrees" in shape.toward) {
+					ends.push(`<circle class="figure-handle figure-end" data-line="${shape.line}" cx="${n(end.x)}" cy="${n(-end.y)}" r="0.14"/>`);
+				}
 				push(shape.from, degrees);
 				if (shape.kind === "line") {
 					push(shape.from, degrees + 180);
@@ -257,12 +435,7 @@ export function renderFigure(figure: Figure, options: Options = {}): string {
 			}
 			case "angle": {
 				const vertex = at(shape.vertex);
-				let from = along(vertex, shape.from);
-				let span = (along(vertex, shape.to) - from + 360) % 360;
-				if (!shape.reflex && span > 180) {
-					from = (from + span) % 360;
-					span = 360 - span;
-				}
+				const { from, span } = angleSpan(figure, shape);
 				const count = arcsAt.get(shape.vertex) ?? 0;
 				arcsAt.set(shape.vertex, count + 1);
 				const radius = shape.right ? 0.4 : 0.55 + count * 0.18;
@@ -292,7 +465,9 @@ export function renderFigure(figure: Figure, options: Options = {}): string {
 				break;
 			}
 		}
+		parts.push("</g>");
 	}
+	current = undefined;
 
 	for (const [name, point] of figure.points) {
 		extend(point);
@@ -307,13 +482,18 @@ export function renderFigure(figure: Figure, options: Options = {}): string {
 		}
 	}
 
-	if (xs.length === 0) {
+	if (xs.length === 0 && !options.handles) {
 		return "";
 	}
-	let left = Math.min(...xs) - 0.15;
-	let right = Math.max(...xs) + 0.15;
-	let bottom = Math.min(...ys) - 0.15;
-	let top = Math.max(...ys) + 0.15;
+	if (xs.length === 0 || options.margin) {
+		extend({ x: 0, y: 0 });
+		extend({ x: 5, y: 3 });
+	}
+	const margin = 0.15 + (options.margin ?? 0);
+	let left = Math.min(...xs) - margin;
+	let right = Math.max(...xs) + margin;
+	let bottom = Math.min(...ys) - margin;
+	let top = Math.max(...ys) + margin;
 	const grid: string[] = [];
 	if (figure.grid) {
 		[left, right, bottom, top] = [Math.floor(left), Math.ceil(right), Math.floor(bottom), Math.ceil(top)];
@@ -325,7 +505,7 @@ export function renderFigure(figure: Figure, options: Options = {}): string {
 		}
 	}
 	const handles = options.handles
-		? [...figure.points].map(([name, point]) => `<circle class="figure-handle" data-point="${escape(name)}" cx="${n(point.x)}" cy="${n(-point.y)}" r="0.14"/>`)
+		? [...ends, ...[...figure.points].map(([name, point]) => `<circle class="figure-handle" data-point="${escape(name)}" cx="${n(point.x)}" cy="${n(-point.y)}" r="0.14"/>`)]
 		: [];
 	const width = right - left;
 	const height = top - bottom;

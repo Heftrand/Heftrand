@@ -2396,22 +2396,122 @@ body.dragging {
 	opacity: 1;
 }
 
-.figure-tools {
-	position: absolute;
-	top: 0;
-	right: 0;
-	z-index: 1;
-	opacity: 0;
+.figure-tools,
+.figure-hint,
+.figure-panel {
+	display: none;
 }
 
-.figure-tools button {
+.figure.ProseMirror-selectednode :is(.figure-tools, .figure-hint, .figure-panel),
+.figure:focus-within :is(.figure-tools, .figure-hint, .figure-panel) {
+	display: flex;
+}
+
+.figure-tools {
+	flex-wrap: wrap;
+	gap: 0.15rem;
+	margin-bottom: 0.3rem;
+	padding: 0.15rem;
+	border: 1px solid var(--line);
+	border-radius: 6px;
+	background: white;
 	font-size: 0.8rem;
 }
 
-.figure:hover .figure-tools,
-.figure.ProseMirror-selectednode .figure-tools,
-.figure-tools:focus-within {
-	opacity: 1;
+.figure-tools button,
+.figure-parts button {
+	padding: 0.1rem 0.4rem;
+	border: none;
+	border-radius: 4px;
+	background: none;
+	font: inherit;
+	cursor: pointer;
+}
+
+.figure-tools button:hover,
+.figure-tools button[aria-pressed="true"],
+.figure-parts button:hover,
+.figure-parts li.selected .figure-part {
+	background: var(--hover);
+}
+
+.figure-tools .figure-as-text {
+	margin-left: auto;
+}
+
+.figure-hint {
+	margin: 0 0 0.3rem;
+	color: var(--muted);
+	font-size: 0.8rem;
+}
+
+.figure:not([data-tool="select"]) .figure-canvas {
+	cursor: crosshair;
+}
+
+.figure:not([data-tool="select"]) .figure-drawing {
+	outline: 1px dashed var(--line);
+}
+
+.figure-drawing .figure-selected :is(line, polygon, path, circle) {
+	stroke: var(--accent);
+}
+
+.figure-drawing text.figure-selected {
+	fill: var(--accent);
+}
+
+.figure-end {
+	stroke-dasharray: 0.05 0.03;
+}
+
+.figure-panel {
+	gap: 1rem;
+	align-items: flex-start;
+	margin-top: 0.4rem;
+	font-size: 0.8rem;
+}
+
+.figure-parts {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	min-width: 12rem;
+}
+
+.figure-parts li {
+	display: flex;
+}
+
+.figure-parts .figure-part {
+	flex: 1;
+	text-align: left;
+}
+
+.figure-remove {
+	color: var(--muted);
+}
+
+.figure-details {
+	display: flex;
+	flex-direction: column;
+	gap: 0.35rem;
+}
+
+.figure-details label:not(.figure-check) {
+	display: flex;
+	flex-direction: column;
+	gap: 0.1rem;
+	color: var(--muted);
+}
+
+.figure-details input:not([type="checkbox"]) {
+	width: 10rem;
+	font: inherit;
+}
+
+.figure-measured {
+	margin: 0;
 }
 
 .figure-errors {
@@ -2754,6 +2854,8 @@ dialog input {
 	.qr-tools,
 	.block-colors,
 	.figure-tools,
+	.figure-hint,
+	.figure-panel,
 	.figure-errors,
 	.figure-handle {
 		display: none;
