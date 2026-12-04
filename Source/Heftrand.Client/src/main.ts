@@ -145,8 +145,10 @@ async function sync(): Promise<boolean> {
 		setStatus("Synced");
 		await showFiles();
 		if (currentFile && saveTimer === undefined) {
+			// Typing during the read must not be replaced by the older file.
+			const shown = currentMarkdown();
 			const markdown = await repository.read(currentFile).catch(() => undefined);
-			if (markdown !== undefined && markdown !== currentMarkdown()) {
+			if (markdown !== undefined && markdown !== shown && currentMarkdown() === shown) {
 				load(markdown);
 			}
 		}
