@@ -2346,6 +2346,12 @@ body.dragging {
 	vertical-align: top;
 }
 
+/* White cells keep the pattern or color of a box from showing through, also when printed. */
+.ProseMirror td {
+	background: white;
+	print-color-adjust: exact;
+}
+
 .ProseMirror th {
 	background: #f1efe8;
 	print-color-adjust: exact;
