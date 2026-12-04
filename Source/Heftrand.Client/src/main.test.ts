@@ -220,12 +220,25 @@ describe("repository dialog", () => {
 	const error = element("settings-error");
 
 	function submit(changes: Record<string, string>) {
-		element("open-settings").click();
+		element("open-connection").click();
 		for (const [name, value] of Object.entries(changes)) {
 			(form.elements.namedItem(name) as HTMLInputElement).value = value;
 		}
 		form.requestSubmit(connect);
 	}
+
+	it("is one entry of the settings menu, next to the language", () => {
+		const menu = element("settings-menu");
+
+		expect(element("open-settings").getAttribute("popovertarget")).toBe("settings-menu");
+		expect(menu.querySelector("[data-language=en]")!.getAttribute("aria-pressed")).toBe("true");
+		expect(menu.querySelector("[data-language=de]")!.getAttribute("aria-pressed")).toBe("false");
+		menu.showPopover();
+		element("open-connection").click();
+		expect(menu.dataset.popoverOpen).toBeUndefined();
+		expect(element<HTMLDialogElement>("settings").open).toBe(true);
+		form.requestSubmit(form.querySelector<HTMLButtonElement>("button[value=cancel]")!);
+	});
 
 	it("keeps the dialog open and the settings unchanged when the token is wrong", async () => {
 		submit({ token: "wrong" });
