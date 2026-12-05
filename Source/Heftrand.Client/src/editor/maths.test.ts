@@ -93,6 +93,8 @@ describe("primary maths blocks in the editor", () => {
 		load("::chain{start=5 ops=\"+3 *2\" hide=\"1 2\"}\n");
 		const input = (key: string) => editor!.view.dom.querySelector<HTMLInputElement>(`.maths-tools [data-key=${key}]`)!;
 		expect(input("ops").value).toBe("+3 *2");
+		expect(input("ops").placeholder).toBe("+3 *2 -4 :2");
+		expect(input("ops").parentElement!.textContent).toBe("Steps ");
 
 		input("ops").value = "+3";
 		input("ops").dispatchEvent(new Event("change"));

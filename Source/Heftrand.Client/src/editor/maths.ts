@@ -121,7 +121,7 @@ export const mathsTemplates: { name: string; kind: MathsKind; data: MathsData }[
 ];
 
 /** The values the teacher sets for each kind, in the order of the tools. */
-const fields: Record<MathsKind, { key: string; label: string; type?: "number" }[]> = {
+const fields: Record<MathsKind, { key: string; label: string; type?: "number"; format?: string }[]> = {
 	hundred: [],
 	placevalue: [
 		{ key: "places", label: "Places before the point", type: "number" },
@@ -130,11 +130,11 @@ const fields: Record<MathsKind, { key: string; label: string; type?: "number" }[
 		{ key: "numbers", label: "Numbers" },
 	],
 	numberwall: [{ key: "base", label: "Bottom row" }],
-	chain: [{ key: "start", label: "Start" }, { key: "ops", label: "Steps, such as +3 *2 -4 :2" }],
+	chain: [{ key: "start", label: "Start" }, { key: "ops", label: "Steps", format: "+3 *2 -4 :2" }],
 	triangle: [{ key: "inner", label: "Inner numbers" }],
 	magic: [{ key: "numbers", label: "Numbers, row by row" }],
 	fraction: [{ key: "parts", label: "Parts", type: "number" }, { key: "shaded", label: "Shaded", type: "number" }],
-	clock: [{ key: "time", label: "Time, such as 3:45" }],
+	clock: [{ key: "time", label: "Time", format: "9:15" }],
 };
 
 const flagLabels: Partial<Record<MathsKind, string>> = { fraction: "Shading only in the solution", clock: "Hands only in the solution" };
@@ -203,6 +203,7 @@ export const Maths = Node.create({
 				label.append(t(field.label), " ");
 				const input = label.appendChild(document.createElement("input"));
 				input.type = field.type ?? "text";
+				input.placeholder = field.format ?? "";
 				input.dataset.key = field.key;
 				input.addEventListener("change", () => {
 					const next = withValue(kind, node.attrs.data, field.key, input.value);
