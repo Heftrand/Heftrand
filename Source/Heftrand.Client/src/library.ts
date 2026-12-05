@@ -37,6 +37,7 @@ const packageDescription = document.getElementById("package-description") as HTM
 const packageFooter = document.getElementById("package-footer") as HTMLInputElement;
 const packagePrint = document.getElementById("package-print") as HTMLButtonElement;
 const packagePrintMenu = document.getElementById("package-print-menu")!;
+const packageOrderHint = document.getElementById("package-order-hint")!;
 const packageLanguage = document.getElementById("package-language") as HTMLSelectElement;
 const packageColors = [...packageBox.querySelectorAll<HTMLInputElement>("[name=package-color]")];
 const packageTopics = document.getElementById("package-topics")!;
@@ -293,7 +294,9 @@ function showEntries() {
 			&& (!query || [entry.title, entry.subject, entry.description, entry.file, ...entry.topics].some(value => value.toLowerCase().includes(query))))
 		.sort(sort.value === "title" ? byTitle : byChange);
 	packagePrint.disabled = !matches.some(inPrintout);
-	list.dataset.empty = entries.length === 0 ? t("No worksheets yet. Create one with New.") : folder ? t("No worksheets directly in this folder. Choose a subfolder or create one with New.") : t("No worksheet matches these filters.");
+	packagePrint.hidden = matches.length === 0;
+	packageOrderHint.hidden = matches.length === 0;
+	list.dataset.empty = entries.length === 0 ? t("No worksheets yet. Create one below.") : folder ? t("No worksheets directly in this folder. Choose a subfolder or create one below.") : t("No worksheet matches these filters.");
 	list.classList.toggle("without-grade", !matches.some(entry => entry.grade));
 	list.classList.toggle("without-difficulty", !matches.some(entry => entry.difficulty));
 	list.classList.toggle("without-topics", !matches.some(entry => entry.topics.length > 0));

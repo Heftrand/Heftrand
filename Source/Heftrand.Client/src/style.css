@@ -1375,7 +1375,8 @@ main {
 	}
 }
 
-.library-package[hidden] {
+.library-package[hidden],
+.library-package [hidden] {
 	display: none;
 }
 
@@ -1567,10 +1568,11 @@ main {
 
 .library-list .library-new-worksheet {
 	gap: 0.4rem;
-	margin-top: 0.5rem;
-	border-color: transparent;
+	margin-top: 0.75rem;
+	border: 1px dashed var(--accent);
 	background: transparent;
-	color: var(--muted);
+	color: var(--accent);
+	font-weight: 500;
 }
 
 /* An empty custom property drops the track from the grid, so the title takes its space. */

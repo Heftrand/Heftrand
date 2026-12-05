@@ -129,10 +129,12 @@ describe("library", () => {
 	it("shows only the worksheets directly in a folder, and explains a folder without worksheets of its own", () => {
 		folder("Mathematics");
 		expect(titles()).toEqual([]);
-		expect((document.getElementById("library-list") as HTMLElement).dataset.empty).toBe("No worksheets directly in this folder. Choose a subfolder or create one with New.");
+		expect((document.getElementById("library-list") as HTMLElement).dataset.empty).toBe("No worksheets directly in this folder. Choose a subfolder or create one below.");
+		expect(document.getElementById("package-print")!.hidden).toBe(true);
 
 		folder("Grade 7");
 		expect(titles()).toEqual(["Percentages quiz"]);
+		expect(document.getElementById("package-print")!.hidden).toBe(false);
 		expect(groups()).toEqual([]);
 	});
 
@@ -441,7 +443,7 @@ it("asks to create the first worksheet in an empty library", () => {
 	showLibrary([], undefined, actions);
 
 	expect(isLibraryOpen()).toBe(true);
-	expect((document.getElementById("library-list") as HTMLElement).dataset.empty).toBe("No worksheets yet. Create one with New.");
+	expect((document.getElementById("library-list") as HTMLElement).dataset.empty).toBe("No worksheets yet. Create one below.");
 	hideLibrary();
 	updateLibrary(entries, undefined);
 	expect(titles()).toEqual([]);
