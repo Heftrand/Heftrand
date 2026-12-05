@@ -70,17 +70,20 @@ describe("header", () => {
 		expect(texts(headerPage("sheet-1", { ...look, title }, measure))[0]).toBe(title);
 	});
 
-	it("draws the name line right of the title and leaves room for it", () => {
-		const title = "x".repeat(60);
+	it("draws the name line right of the subtitle, on its line, and leaves room for it", () => {
+		const subtitle = "x".repeat(60);
 		const line = (rule: string) => image(rule).querySelector("rect[height='1.5']")!;
 		const end = (rule: string) => Number(line(rule).getAttribute("x")) + Number(line(rule).getAttribute("width"));
+		const heights = (rule: string) => [...image(rule).querySelectorAll("text")].slice(1, 3).map(text => text.getAttribute("y"));
 		const width = 180 / 25.4 * 96;
 
-		const plain = headerPage("sheet-1", { ...look, title, name: "Name:" }, measure);
+		const plain = headerPage("sheet-1", { ...look, subtitle, name: "Name:" }, measure);
 		const colored = headerPage("sheet-1", { ...look, name: "Name:", fill: "#2e7d32" }, measure);
 		const labelled = headerPage("sheet-1", { ...look, name: "Name:", solution: "Gruppe A" }, measure);
 
-		expect(texts(plain)).toEqual([`${"x".repeat(43)}…`, "Grade 6", "Name:"]);
+		expect(texts(plain)).toEqual(["Fractions", `${"x".repeat(43)}…`, "Name:"]);
+		const [subtitleHeight, nameHeight] = heights(colored);
+		expect(nameHeight).toBe(subtitleHeight);
 		expect([line(plain).getAttribute("fill"), end(plain)]).toEqual(["#1d2733", width]);
 		expect([line(colored).getAttribute("fill"), end(colored)]).toEqual(["white", width - 16]);
 		expect(texts(labelled)).toEqual(["Fractions", "Grade 6", "Name:", "Gruppe A"]);

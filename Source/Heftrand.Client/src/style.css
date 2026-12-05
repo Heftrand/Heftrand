@@ -1885,7 +1885,7 @@ button.primary:hover {
 	color: rgb(255 255 255 / 0.85);
 }
 
-/* The name line sits right of the title, so the other lines of the header keep their full width. */
+/* The name line sits right of the subtitle, so the title and the other lines of the header keep their full width. */
 .sheet-header:has(> .name-line) {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr) auto;
@@ -1895,14 +1895,15 @@ button.primary:hover {
 	grid-column: 1 / -1;
 }
 
-.sheet-header:has(> .name-line) > :first-child {
+.sheet-header:has(> .name-line) > .name-line + * {
 	grid-column: 1;
+	grid-row: 2;
 }
 
 .sheet-header > .name-line {
 	grid-column: 2;
-	grid-row: 1;
-	align-self: center;
+	grid-row: 2;
+	align-self: baseline;
 	display: flex;
 	align-items: baseline;
 	gap: 0.4rem;

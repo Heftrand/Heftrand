@@ -108,14 +108,14 @@ export function headerPage(name: string, look: HeaderLook, measure: Measure, foo
 	const nameWidth = look.name ? measure(look.name, subtitleFont) + nameGap + nameLine + rem : 0;
 	const parts = [
 		colored ? `<rect width="${width}" height="${height}" rx="8" fill="${escape(look.fill)}"/>` : `<rect y="${height - 2}" width="${width}" height="2" fill="${escape(look.accent)}"/>`,
-		`<text x="${inset}" y="${top + rem}" font-size="${1.6 * rem}" font-weight="600" fill="${ink}">${escape(fit(look.title, titleFont, room - nameWidth, measure))}</text>`,
-		`<text x="${inset}" y="${top + 2.625 * rem}" font-size="${rem}" fill="${muted}">${escape(fit(look.subtitle, subtitleFont, room, measure))}</text>`,
+		`<text x="${inset}" y="${top + rem}" font-size="${1.6 * rem}" font-weight="600" fill="${ink}">${escape(fit(look.title, titleFont, room, measure))}</text>`,
+		`<text x="${inset}" y="${top + 2.625 * rem}" font-size="${rem}" fill="${muted}">${escape(fit(look.subtitle, subtitleFont, room - nameWidth, measure))}</text>`,
 	];
 	if (look.name) {
 		const right = width - inset - (look.solution ? labelWidth + rem : 0);
 		parts.push(
-			`<text x="${right - nameLine - nameGap}" y="${top + rem}" text-anchor="end" font-size="${rem}" fill="${ink}">${escape(look.name)}</text>`,
-			`<rect x="${right - nameLine}" y="${top + 1.45 * rem}" width="${nameLine}" height="1.5" fill="${ink}"/>`,
+			`<text x="${right - nameLine - nameGap}" y="${top + 2.625 * rem}" text-anchor="end" font-size="${rem}" fill="${ink}">${escape(look.name)}</text>`,
+			`<rect x="${right - nameLine}" y="${top + 3.075 * rem}" width="${nameLine}" height="1.5" fill="${ink}"/>`,
 		);
 	}
 	if (look.solution) {
