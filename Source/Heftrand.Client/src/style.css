@@ -381,7 +381,8 @@ button:hover {
 	outline: 2px solid var(--accent);
 }
 
-.menu {
+.menu,
+.slash-menu {
 	position: fixed;
 	inset: auto;
 	margin: 0;
@@ -695,7 +696,8 @@ button:hover {
 	font-size: 0.8rem;
 }
 
-.format-menu {
+.format-menu,
+.slash-menu {
 	width: auto;
 	min-width: 8rem;
 }
@@ -705,7 +707,8 @@ button:hover {
 	gap: 0.1rem;
 }
 
-.format-menu button {
+.format-menu button,
+.slash-menu button {
 	width: 100%;
 	border-color: transparent;
 	background: transparent;
@@ -716,8 +719,14 @@ button:hover {
 	padding: 0.45rem;
 }
 
-.format-menu button:hover {
+.format-menu button:hover,
+.slash-menu button:hover,
+.slash-menu button[aria-selected="true"] {
 	background: var(--hover);
+}
+
+.slash-menu button[hidden] {
+	display: none;
 }
 
 main {
