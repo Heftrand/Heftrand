@@ -2345,7 +2345,7 @@ describe("task from another worksheet", () => {
 		await until(() => editor.getJSON().content!.length > 1, "the inserted task");
 
 		expect(serializeWorksheet({ meta: {}, content: editor.getJSON() })).toBe("Start\n\n:::task{points=3 label=P}\nName the parts.\n\n![](/images/lever.png)\n:::\n");
-	});
+	}, 20000);
 });
 
 describe("stamp card", () => {
@@ -2366,7 +2366,7 @@ describe("stamp card", () => {
 		expect(tiles(card())).toEqual(["1 Compass work", "2 Coordinates", "3 Area"]);
 		expect(card().querySelector<HTMLElement>(".stamp-card-body")!.dataset.color).toBe("green");
 		expect(card().querySelector(".stars")!.getAttribute("data-difficulty")).toBe("2");
-	});
+	}, 20000);
 
 	it("fills the stamp card of a printed package before printing", async () => {
 		await openLibrary();

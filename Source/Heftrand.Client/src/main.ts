@@ -1268,7 +1268,7 @@ element("block-delete").addEventListener("click", () => selected && deleteBlock(
 showTableTools(editor, document.querySelector(".sheet")!, element("table-tools"));
 
 setImageSource(async path => repository && await queue(() => repository!.readBinary(path.slice(1))));
-setStampCardSource(async file => {
+setStampCardSource(file => queue(async () => {
 	const folder = folderOf(file);
 	const read = (path: string) => repository?.read(path).catch(() => "") ?? Promise.resolve("");
 	const pack = parsePackage(folder ? await read(`${folder}/${packageFile}`) : "");
@@ -1285,7 +1285,7 @@ setStampCardSource(async file => {
 			tasks: tasksIn(sheet, sheet.markdown).map(({ task }) => ({ title: firstLine(task) || t("Task"), difficulty: Number(task.attrs?.difficulty) || 0 })),
 		})),
 	};
-});
+}));
 let replacing: PmNode | undefined;
 const imageMenu = element("image-menu");
 const imageSearch = element<HTMLInputElement>("image-search");
