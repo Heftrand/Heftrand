@@ -3,6 +3,7 @@ import { language, t } from "../i18n";
 import type { RichField } from "./popover";
 
 let loading: Promise<RichField> | undefined;
+const latexSourceOpenKey = "heftrand.latexSourceOpen";
 
 /**
  * Loads MathLive when the first formula is edited, as it is large, or returns null where it cannot measure the fonts
@@ -30,6 +31,7 @@ export function visualFormula(): Promise<RichField> | null {
  * Leaves empty boxes, like an unfilled denominator, out of the value, as KaTeX cannot show MathLive's placeholders.
  * Confirms with the return key of the virtual keyboard as with Enter, but not when a change event only means the field lost focus.
  * Shows the virtual keyboard inside the popover, so pressing its keys does not count as a click elsewhere that closes it.
+ * The LaTeX below opens as the teacher left it last, so those who write LaTeX directly need not open it each time.
  */
 function mathField(field: MathfieldElement, value: string) {
 	field.value = value;
@@ -39,6 +41,8 @@ function mathField(field: MathfieldElement, value: string) {
 	});
 	const below = document.createElement("details");
 	below.className = "latex-source";
+	below.open = localStorage.getItem(latexSourceOpenKey) === "true";
+	below.addEventListener("toggle", () => localStorage.setItem(latexSourceOpenKey, String(below.open)));
 	const summary = document.createElement("summary");
 	summary.textContent = "LaTeX";
 	const source = document.createElement("input");

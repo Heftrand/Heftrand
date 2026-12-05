@@ -103,6 +103,24 @@ describe("formula popover with MathLive", () => {
 		expect(await result).toBe("c^2");
 	});
 
+	it("opens the LaTeX as the teacher left it last time", async () => {
+		const first = await open("x");
+		const details = () => popover().querySelector<HTMLDetailsElement>(".latex-source")!;
+		expect(details().open).toBe(false);
+
+		details().open = true;
+		details().dispatchEvent(new Event("toggle"));
+		press(first.field, "Escape");
+		await first.result;
+		const second = await open("y");
+
+		expect(details().open).toBe(true);
+		details().open = false;
+		details().dispatchEvent(new Event("toggle"));
+		press(second.field, "Escape");
+		expect(localStorage.getItem("heftrand.latexSourceOpen")).toBe("false");
+	});
+
 	it("confirms with the return key of the virtual keyboard, but not when the field only loses focus", async () => {
 		const { result, field } = await open("x");
 		let settled = false;
