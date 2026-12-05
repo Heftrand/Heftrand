@@ -28,7 +28,7 @@ const sortBy = (value: string) => {
 };
 const removePreview = vi.fn();
 const actions = { open: vi.fn(), create: vi.fn(), createFolder: vi.fn(async (_parent: string): Promise<string | undefined> => undefined), rename: vi.fn(), move: vi.fn(), copy: vi.fn(), delete: vi.fn(), savePackage: vi.fn(), print: vi.fn(), preview: vi.fn(async (_file: string, _box: HTMLElement) => removePreview) };
-const newButton = document.getElementById("library-new") as HTMLButtonElement;
+const newButton = () => document.getElementById("library-new") as HTMLButtonElement;
 
 beforeEach(() => {
 	hideLibrary();
@@ -245,9 +245,9 @@ describe("library", () => {
 	});
 
 	it("creates a new worksheet at the top when all worksheets are shown", () => {
-		expect(newButton.textContent).toBe("New worksheet");
+		expect(newButton().textContent).toBe("New worksheet");
 
-		newButton.click();
+		newButton().click();
 
 		expect(actions.create).toHaveBeenCalledWith("");
 		expect(isLibraryOpen()).toBe(false);
@@ -257,10 +257,10 @@ describe("library", () => {
 		folder("Mathematics");
 		folder("Grade 7");
 
-		expect(newButton.textContent).toBe("New in Grade 7");
-		expect(newButton.title).toBe("Create a worksheet in Mathematics/Grade 7");
+		expect(newButton().textContent).toBe("New worksheet");
+		expect(newButton().title).toBe("Create a worksheet in Mathematics/Grade 7");
 
-		newButton.click();
+		newButton().click();
 
 		expect(actions.create).toHaveBeenCalledWith("Mathematics/Grade 7");
 	});
@@ -278,7 +278,7 @@ describe("library", () => {
 		await vi.waitFor(() => expect(document.querySelector("#library-folders .active")!.textContent).toBe("Geometry0"));
 
 		expect(actions.createFolder).toHaveBeenCalledWith("Mathematics");
-		expect(newButton.textContent).toBe("New in Geometry");
+		expect(newButton().title).toBe("Create a worksheet in Mathematics/Geometry");
 	});
 
 	it("closes with Escape", () => {

@@ -1554,7 +1554,7 @@ main {
 	background: white;
 }
 
-.library-list:empty::after {
+.library-list:not(:has(.entry))::before {
 	content: attr(data-empty);
 	display: block;
 	padding-top: 1rem;
@@ -1563,6 +1563,14 @@ main {
 
 .library-list li {
 	position: relative;
+}
+
+.library-list .library-new-worksheet {
+	gap: 0.4rem;
+	margin-top: 0.5rem;
+	border-color: transparent;
+	background: transparent;
+	color: var(--muted);
 }
 
 /* An empty custom property drops the track from the grid, so the title takes its space. */

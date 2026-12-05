@@ -26,8 +26,10 @@ const sort = document.getElementById("library-sort") as HTMLSelectElement;
 const reset = document.getElementById("library-reset")!;
 const folders = document.getElementById("library-folders")!;
 const list = document.getElementById("library-list")!;
-const newButton = document.getElementById("library-new")!;
-const newLabel = document.getElementById("library-new-label")!;
+const newButton = Object.assign(document.createElement("button"), { id: "library-new", className: "library-new-worksheet", innerHTML: `<svg class="icon"><use href="#i-plus"/></svg>` });
+newButton.append(Object.assign(document.createElement("span"), { textContent: t("New worksheet") }));
+const newRow = document.createElement("li");
+newRow.append(newButton);
 const entryMenu = document.getElementById("library-entry-menu")!;
 const packageBox = document.getElementById("library-package")!;
 const packageTitle = document.getElementById("package-title") as HTMLInputElement;
@@ -242,7 +244,6 @@ function showFolders() {
 		folder = "";
 	}
 	folders.replaceChildren(folderButton("", t("All worksheets"), 0), ...paths.map(path => folderButton(path, path.slice(path.lastIndexOf("/") + 1), path.split("/").length)), newFolderButton());
-	newLabel.textContent = folder ? t("New in {folder}", { folder: folder.slice(folder.lastIndexOf("/") + 1) }) : t("New worksheet");
 	newButton.title = folder ? t("Create a worksheet in {folder}", { folder }) : t("Create a worksheet");
 }
 
@@ -308,7 +309,7 @@ function showEntries() {
 			...groups.length > 1 ? [groupHeading(group, matches.filter(entry => entry.folder === group).length)] : [],
 			...matches.filter(entry => entry.folder === group).map(row),
 		]),
-	]);
+	], newRow);
 }
 
 function columns(): HTMLLIElement {

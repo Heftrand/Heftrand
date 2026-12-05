@@ -24,7 +24,6 @@ const german: Record<string, string> = {
 	"Create a worksheet": "Arbeitsblatt erstellen",
 	"Create a worksheet in {folder}": "Arbeitsblatt in {folder} erstellen",
 	"New worksheet": "Neues Arbeitsblatt",
-	"New in {folder}": "Neu in {folder}",
 	"Close (Esc)": "Schließen (Esc)",
 	"Folders": "Ordner",
 	"All worksheets": "Alle Arbeitsblätter",

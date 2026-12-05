@@ -288,7 +288,7 @@ describe("library", () => {
 		expect(question).toBe("Name of the new folder in Physics");
 		expect(server.show(repository, "Physics/Optics/_package.md")).toBe("");
 		expect(document.querySelector("#library-folders .active")!.textContent).toBe("Optics0");
-		expect(element("library-new").textContent).toBe("New in Optics");
+		expect(element("library-new").title).toBe("Create a worksheet in Physics/Optics");
 		element("library-close").click();
 		element("file-button").click();
 		await until(() => folderButtons().some(button => button.textContent === "Optics0"), "the folder after reopening");
