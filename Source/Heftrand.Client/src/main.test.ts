@@ -613,8 +613,8 @@ describe("blocks menu", () => {
 			press(editor.view.dom, "Escape");
 		}
 		coords.mockRestore();
-		delete (menu as Partial<HTMLElement>).offsetWidth;
-		delete (menu as Partial<HTMLElement>).offsetHeight;
+		Reflect.deleteProperty(menu, "offsetWidth");
+		Reflect.deleteProperty(menu, "offsetHeight");
 	});
 
 	it("closes the blocks with Escape and keeps the typed text", () => {
