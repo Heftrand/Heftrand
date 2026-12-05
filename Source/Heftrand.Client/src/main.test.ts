@@ -1343,6 +1343,47 @@ describe("blocks menu", () => {
 		expect(tools.hidden).toBe(true);
 	});
 
+	it("groups the table actions into labeled menus that close after an action", () => {
+		const markdown = () => serializeWorksheet({ meta: {}, content: editor.getJSON() });
+		editor.commands.setContent("<p>Before.</p>");
+		click("[data-command=table]");
+		const menus = [...element("table-tools").querySelectorAll("[popovertarget]")].map(button => [button.textContent, button.getAttribute("popovertarget")]);
+		expect(menus).toEqual([["Rows", "table-rows-menu"], ["Columns", "table-columns-menu"], ["Table", "table-menu"]]);
+		for (const id of ["table-rows-menu", "table-columns-menu", "table-menu"]) {
+			for (const item of element(id).querySelectorAll("button")) {
+				expect([item.querySelector("svg.icon"), item.textContent]).toEqual([expect.anything(), expect.stringMatching(/\w/)]);
+			}
+		}
+
+		editor.commands.insertContent("x");
+		editor.chain().goToNextCell().goToNextCell().goToNextCell().insertContent("y").run();
+		element("table-rows-menu").showPopover();
+		click("[data-table=addRowBefore]");
+		expect("popoverOpen" in element("table-rows-menu").dataset).toBe(false);
+		click("[data-table=addColumnBefore]");
+		expect(markdown()).toBe("Before.\n\n|  | x |  |  |\n| --- | --- | --- | --- |\n|  |  |  |  |\n|  | y |  |  |\n|  |  |  |  |\n");
+		click("[data-table=deleteTable]");
+		expect(markdown()).toBe("Before.\n");
+	});
+
+	it("adds a row and a column at the end of the hovered table with the + handles", () => {
+		const markdown = () => serializeWorksheet({ meta: {}, content: editor.getJSON() });
+		editor.commands.setContent("<p>Before.</p>");
+		click("[data-command=table]");
+		editor.commands.insertContent("x");
+		const [addRow, addColumn] = [element("table-add-row"), element("table-add-column")];
+		expect([addRow.hidden, addColumn.hidden]).toEqual([true, true]);
+
+		document.querySelector(".ProseMirror td")!.dispatchEvent(new MouseEvent("mousemove", { bubbles: true }));
+		expect([addRow.hidden, addColumn.hidden]).toEqual([false, false]);
+		click("#table-add-row");
+		click("#table-add-column");
+		expect(markdown()).toBe("Before.\n\n| x |  |  |  |\n| --- | --- | --- | --- |\n|  |  |  |  |\n|  |  |  |  |\n|  |  |  |  |\n");
+
+		document.querySelector<HTMLElement>(".sheet")!.dispatchEvent(new MouseEvent("mouseleave"));
+		expect([addRow.hidden, addColumn.hidden]).toEqual([true, true]);
+	});
+
 	it("starts a new line in a table cell with Enter and adds answer circles to tick", () => {
 		editor.commands.setContent("<p>Before.</p>");
 		click("[data-command=table]");
