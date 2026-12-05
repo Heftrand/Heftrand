@@ -492,27 +492,30 @@ describe("deleting", () => {
 		const history = Repository.prototype.history;
 		let release!: () => void;
 		const held = new Promise<void>(resolve => release = resolve);
-		let holding = false;
+		let late: { repository: import("./git/repository").Repository; versions: unknown[] } | undefined;
 		const spy = vi.spyOn(Repository.prototype, "history").mockImplementation(async function (this: import("./git/repository").Repository, file: string) {
 			const versions = await history.call(this, file);
-			if (file !== "Physics/revised-copy.md" && !holding) {
-				holding = true;
+			if (file !== "Physics/revised-copy.md" && !late) {
+				late = { repository: this, versions };
 				await held;
 			}
 			return versions;
 		});
+		const entries = () => document.querySelectorAll("#history .history-auto, #history .history-named").length;
 		await remove("Revised copy", true);
-		await until(() => holding, "the history of the worksheet opened instead");
+		await until(() => late, "the history of the worksheet opened instead");
 		element("undo-button").click();
 		await until(() => element("file-name").textContent === "Revised copy", "the restored worksheet");
-		await until(() => document.querySelectorAll("#history .history-count ins, #history .history-count del").length > 0, "the counted history");
-		const shown = element("history").textContent;
+		await until(() => status() === "Saved on GitHub", "the sync");
+		const restored = await history.call(late!.repository, "Physics/revised-copy.md");
+		await until(() => entries() === restored.length, "the history of Revised copy");
 
 		release();
-		await new Promise(resolve => setTimeout(resolve, 500));
+		await new Promise(resolve => setTimeout(resolve));
 		spy.mockRestore();
 
-		expect(element("history").textContent).toBe(shown);
+		expect(restored.length).not.toBe(late!.versions.length);
+		expect(entries()).toBe(restored.length);
 	}, 20000);
 
 	it("deletes a worksheet after asking and keeps the library and the open worksheet", async () => {
