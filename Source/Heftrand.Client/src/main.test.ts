@@ -599,6 +599,24 @@ describe("blocks menu", () => {
 		expect(editor.state.doc.textContent).toBe("Before.");
 	});
 
+	it("puts the blocks with their left edge at the cursor, below it or above it when there is no room below", () => {
+		const menu = document.querySelector<HTMLElement>(".slash-menu")!;
+		Object.defineProperties(menu, { offsetWidth: { value: 200, configurable: true }, offsetHeight: { value: 300, configurable: true } });
+		const coords = vi.spyOn(editor.view, "coordsAtPos");
+		for (const [top, expected] of [[100, "126px"], [600, "294px"]] as const) {
+			coords.mockReturnValue({ left: 300, right: 300, top, bottom: top + 20 });
+			editor.commands.setContent([{ type: "paragraph" }]);
+			editor.commands.setTextSelection(1);
+			editor.commands.insertContent("/");
+
+			expect([menu.style.left, menu.style.top]).toEqual(["300px", expected]);
+			press(editor.view.dom, "Escape");
+		}
+		coords.mockRestore();
+		delete (menu as Partial<HTMLElement>).offsetWidth;
+		delete (menu as Partial<HTMLElement>).offsetHeight;
+	});
+
 	it("closes the blocks with Escape and keeps the typed text", () => {
 		const menu = document.querySelector<HTMLElement>(".slash-menu")!;
 		editor.commands.setContent([{ type: "paragraph" }]);

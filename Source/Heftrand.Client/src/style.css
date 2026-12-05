@@ -696,10 +696,16 @@ button:hover {
 	font-size: 0.8rem;
 }
 
-.format-menu,
-.slash-menu {
+.format-menu {
 	width: auto;
 	min-width: 8rem;
+}
+
+.slash-menu {
+	right: auto;
+	bottom: auto;
+	width: max-content;
+	max-width: 16rem;
 }
 
 #color-menu:popover-open {
