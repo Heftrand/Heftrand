@@ -325,9 +325,17 @@ export class Repository {
 		}
 	}
 
+	/** A version without the file, such as one read while the worksheet is deleted and brought back, reads as empty, so showing the history never fails the sync. */
 	async readVersion(oid: string, file: string): Promise<string> {
-		const { blob } = await git.readBlob({ fs: this.fs, dir, oid, filepath: file });
-		return new TextDecoder().decode(blob);
+		try {
+			const { blob } = await git.readBlob({ fs: this.fs, dir, oid, filepath: file });
+			return new TextDecoder().decode(blob);
+		} catch (error) {
+			if (error instanceof Errors.NotFoundError) {
+				return "";
+			}
+			throw error;
+		}
 	}
 
 	/**
