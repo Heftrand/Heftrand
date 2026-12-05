@@ -3593,7 +3593,7 @@ body.dragging {
 }
 
 .maths [data-hidden] {
-	color: var(--muted);
+	color: color-mix(in srgb, var(--solution) 55%, transparent);
 }
 
 [data-mode="solution"] .maths [data-hidden] {
