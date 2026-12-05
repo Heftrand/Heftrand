@@ -1326,6 +1326,13 @@ main {
 	font-weight: 500;
 }
 
+.library-folders .library-new-folder {
+	justify-content: flex-start;
+	gap: 0.4rem;
+	margin-top: 0.4rem;
+	color: var(--muted);
+}
+
 .library-folders small {
 	color: var(--muted);
 }

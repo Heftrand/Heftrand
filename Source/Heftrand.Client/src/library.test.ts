@@ -27,7 +27,7 @@ const sortBy = (value: string) => {
 	fire(sort, "change");
 };
 const removePreview = vi.fn();
-const actions = { open: vi.fn(), create: vi.fn(), rename: vi.fn(), move: vi.fn(), copy: vi.fn(), delete: vi.fn(), savePackage: vi.fn(), print: vi.fn(), preview: vi.fn(async (_file: string, _box: HTMLElement) => removePreview) };
+const actions = { open: vi.fn(), create: vi.fn(), createFolder: vi.fn(async (_parent: string): Promise<string | undefined> => undefined), rename: vi.fn(), move: vi.fn(), copy: vi.fn(), delete: vi.fn(), savePackage: vi.fn(), print: vi.fn(), preview: vi.fn(async (_file: string, _box: HTMLElement) => removePreview) };
 const newButton = document.getElementById("library-new") as HTMLButtonElement;
 
 beforeEach(() => {
@@ -137,7 +137,7 @@ describe("library", () => {
 	});
 
 	it("counts the worksheets of each folder", () => {
-		const counts = [...document.querySelectorAll("#library-folders button")].map(button => [button.firstChild!.textContent, button.lastChild!.textContent]);
+		const counts = [...document.querySelectorAll("#library-folders button:not(.library-new-folder)")].map(button => [button.firstChild!.textContent, button.lastChild!.textContent]);
 
 		expect(counts).toEqual([["All worksheets", "4"], ["Mathematics", "2"], ["Grade 6", "1"], ["Grade 7", "1"], ["Physics", "1"]]);
 	});
@@ -263,6 +263,22 @@ describe("library", () => {
 		newButton.click();
 
 		expect(actions.create).toHaveBeenCalledWith("Mathematics/Grade 7");
+	});
+
+	it("creates a folder in the selected folder and selects it", async () => {
+		folder("Mathematics");
+		const button = document.querySelector<HTMLButtonElement>(".library-new-folder")!;
+		expect(button.title).toBe("Create a folder in Mathematics");
+		actions.createFolder.mockImplementationOnce(async parent => {
+			updateLibrary(entries, undefined, new Map([[`${parent}/Geometry`, { title: "", description: "", language: "", color: "", footer: "", order: [] }]]));
+			return `${parent}/Geometry`;
+		});
+
+		button.click();
+		await vi.waitFor(() => expect(document.querySelector("#library-folders .active")!.textContent).toBe("Geometry0"));
+
+		expect(actions.createFolder).toHaveBeenCalledWith("Mathematics");
+		expect(newButton.textContent).toBe("New in Geometry");
 	});
 
 	it("closes with Escape", () => {

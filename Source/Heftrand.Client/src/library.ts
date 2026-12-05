@@ -52,7 +52,7 @@ let folder = "";
 let menuEntry: Entry | undefined;
 /** The worksheet dragged to a new place in its package. */
 let dragged: string | undefined;
-let actions: LibraryActions = { open: () => undefined, create: () => undefined, rename: () => undefined, move: () => undefined, copy: () => undefined, delete: () => undefined, savePackage: () => undefined, print: () => undefined, preview: async () => () => undefined };
+let actions: LibraryActions = { open: () => undefined, create: () => undefined, createFolder: async () => undefined, rename: () => undefined, move: () => undefined, copy: () => undefined, delete: () => undefined, savePackage: () => undefined, print: () => undefined, preview: async () => () => undefined };
 /** Each removes a preview of a row shown before. */
 let previews: Promise<() => void>[] = [];
 /** Previews only the worksheets scrolled into view, since each needs an editor of its own. */
@@ -69,6 +69,8 @@ export interface LibraryActions {
 	open(file: string): void;
 	/** Creates a worksheet in the folder selected in the library, or at the top when all worksheets are shown. */
 	create(folder: string): void;
+	/** Creates a folder in the selected folder and resolves to its path, or to nothing when none was created. */
+	createFolder(parent: string): Promise<string | undefined>;
 	rename(file: string): void;
 	move(file: string, folder: string): void;
 	copy(file: string): void;
@@ -235,11 +237,11 @@ function showFilterButtons() {
 }
 
 function showFolders() {
-	const paths = unique(entries.flatMap(entry => ancestors(entry.folder))).sort((a, b) => a.localeCompare(b));
+	const paths = unique([...entries.map(entry => entry.folder), ...packages.keys()].flatMap(ancestors)).sort((a, b) => a.localeCompare(b));
 	if (folder && !paths.includes(folder)) {
 		folder = "";
 	}
-	folders.replaceChildren(folderButton("", t("All worksheets"), 0), ...paths.map(path => folderButton(path, path.slice(path.lastIndexOf("/") + 1), path.split("/").length)));
+	folders.replaceChildren(folderButton("", t("All worksheets"), 0), ...paths.map(path => folderButton(path, path.slice(path.lastIndexOf("/") + 1), path.split("/").length)), newFolderButton());
 	newLabel.textContent = folder ? t("New in {folder}", { folder: folder.slice(folder.lastIndexOf("/") + 1) }) : t("New worksheet");
 	newButton.title = folder ? t("Create a worksheet in {folder}", { folder }) : t("Create a worksheet");
 }
@@ -257,6 +259,25 @@ function folderButton(path: string, label: string, depth: number): HTMLButtonEle
 		excluded.clear();
 		folder = path;
 		render();
+	});
+	return button;
+}
+
+function newFolderButton(): HTMLButtonElement {
+	const button = document.createElement("button");
+	button.className = "library-new-folder";
+	button.title = folder ? t("Create a folder in {folder}", { folder }) : t("Create a folder");
+	button.innerHTML = `<svg class="icon"><use href="#i-folder-plus"/></svg>`;
+	const label = document.createElement("span");
+	label.textContent = t("New folder");
+	button.append(label);
+	button.addEventListener("click", async () => {
+		const created = await actions.createFolder(folder);
+		if (created) {
+			excluded.clear();
+			folder = created;
+			render();
+		}
 	});
 	return button;
 }
