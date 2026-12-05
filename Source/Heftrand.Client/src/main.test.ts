@@ -1036,6 +1036,34 @@ describe("blocks menu", () => {
 			await until(() => editor.getText().includes("With a crane."), "the restored version");
 			await until(() => status() === "Saved in this browser", "the save of the restored version");
 		});
+
+		it("shows an image removed since from the history without putting it back into the repository", async () => {
+			await saveAndSync();
+			const file = `${decodeURIComponent(location.pathname.slice("/library/".length))}.md`;
+			const current = server.show("other", file)!;
+			server.commit("other", "images/ladder.png", "ladder bytes");
+			server.commit("other", file, `${current}\nWith a ladder.\n\n![Ladder](/images/ladder.png)\n`);
+			server.commit("other", file, current);
+			await saveAndSync();
+			editor.commands.setContent("<p>After the ladder.</p>");
+			await until(() => status() === "Saved in this browser", "the save");
+			await saveAndSync();
+			expect(server.show("other", "images/ladder.png")).toBeUndefined();
+			await until(() => versions().length > 2, "the history");
+
+			versions()[2].click();
+			await until(() => versionDialog().open, "the preview");
+			expect(previewEditor().getText()).toContain("With a ladder.");
+			const image = element("version-preview-editor").querySelector<HTMLImageElement>("img[alt=Ladder]")!;
+			await until(() => image.src.startsWith("blob:"), "the image from the history");
+			element("version-preview-close").click();
+			editor.commands.setContent("<p>After looking at the ladder.</p>");
+			await until(() => status() === "Saved in this browser", "the save");
+			await saveAndSync();
+
+			expect(server.show("other", file)).toContain("After looking at the ladder.");
+			expect(server.show("other", "images/ladder.png")).toBeUndefined();
+		}, 30000);
 	});
 
 	it("adds a placeholder with the image button whose button chooses the image", async () => {
