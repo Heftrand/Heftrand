@@ -10,7 +10,7 @@ const german: Record<string, string> = {
 	"Redo (Ctrl+Y)": "Wiederholen (Strg+Y)",
 	"Folder, grade, difficulty, topics and description": "Ordner, Klasse, Schwierigkeit, Themen und Beschreibung",
 	"Version history": "Versionsverlauf",
-	"Show and print the solutions. When off, the worksheet prints without them.": "Mit Lösungen anzeigen und drucken. Ausgeschaltet wird das Arbeitsblatt ohne Lösungen gedruckt.",
+	"Show the solutions on the sheet. Choose what to print in the print menu.": "Lösungen auf dem Blatt anzeigen. Was gedruckt wird, wählst du im Druckmenü.",
 	"More": "Mehr",
 	"Undo": "Rückgängig",
 	"Redo": "Wiederholen",
