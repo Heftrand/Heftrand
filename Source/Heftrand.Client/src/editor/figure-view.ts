@@ -366,7 +366,10 @@ function figureView(initial: string, getPos: () => number | undefined, editor: E
 				field("x", String(x), value => commit(movePoint(source, name, Number(value) || 0, y)), { type: "number" }),
 				field("y", String(y), value => commit(movePoint(source, name, x, Number(value) || 0)), { type: "number" }),
 			);
-			box.append(checkbox(t("Helper point, not drawn"), hidden, on => change(tokens => on ? [...tokens, "hidden"] : tokens.filter(token => token !== "hidden"))));
+			const toggle = button("figure-remove", t("Hidden: helper point, not drawn"), () => change(tokens => hidden ? tokens.filter(token => token !== "hidden") : [...tokens, "hidden"]));
+			toggle.setAttribute("aria-pressed", String(hidden));
+			toggle.append(icon(hidden ? "hidden" : "visible"));
+			head.insertBefore(toggle, head.lastElementChild);
 			if (!hidden) {
 				box.append(field(t("Text below the point"), below ?? "", value => change(tokens => withOption(tokens, "value", value || undefined))));
 				const position = box.appendChild(element("label", "", t("Position of the name")));
