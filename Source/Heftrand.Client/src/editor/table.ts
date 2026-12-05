@@ -90,7 +90,10 @@ export function showTableTools(editor: Editor, sheet: HTMLElement, tools: HTMLEl
 	showAddHandles(editor, sheet);
 }
 
-/** Shows a "+" at the bottom and the right edge of the table under the mouse, so adding a row or column at the end needs no menu. */
+/**
+ * Shows a "+" at the bottom and the right edge of the table under the mouse, so adding a row or column at the end needs no menu.
+ * The column "+" stays inside the table, because the block tools take the right margin of the sheet.
+ */
 function showAddHandles(editor: Editor, sheet: HTMLElement) {
 	const addRow = sheet.querySelector<HTMLButtonElement>("#table-add-row")!;
 	const addColumn = sheet.querySelector<HTMLButtonElement>("#table-add-column")!;
@@ -103,14 +106,14 @@ function showAddHandles(editor: Editor, sheet: HTMLElement) {
 			const sheetRect = sheet.getBoundingClientRect();
 			addRow.style.left = `${rect.left - sheetRect.left}px`;
 			addRow.style.top = `${rect.bottom - sheetRect.top + 2}px`;
-			addColumn.style.left = `${rect.right - sheetRect.left + 2}px`;
+			addColumn.style.left = `${rect.right - sheetRect.left - addColumn.offsetWidth}px`;
 			addColumn.style.top = `${rect.top - sheetRect.top + (rect.height - addColumn.offsetHeight) / 2}px`;
 		}
 	};
-	/** The handles sit just outside the table, so the mouse keeps them while it moves over to them. */
+	/** The row "+" sits just below the table, so the mouse keeps it while it moves down to it. */
 	const isNear = (table: HTMLTableElement, event: MouseEvent) => {
 		const rect = table.getBoundingClientRect();
-		return event.clientX >= rect.left && event.clientX <= rect.right + 32 && event.clientY >= rect.top && event.clientY <= rect.bottom + 32;
+		return event.clientX >= rect.left && event.clientX <= rect.right && event.clientY >= rect.top && event.clientY <= rect.bottom + 32;
 	};
 	sheet.addEventListener("mousemove", event => {
 		const table = (event.target as Element).closest<HTMLTableElement>(".ProseMirror table");
