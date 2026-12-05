@@ -5,12 +5,7 @@ export function addressOf(file: string | undefined): string {
 	return file ? prefix + file.replace(/\.md$/, "").split("/").map(encodeURIComponent).join("/") : "/";
 }
 
-/** Also reads the "?file=" of older links, so they still open their worksheet. */
-export function fileInAddress({ pathname, search }: { pathname: string; search: string }): string | undefined {
-	const old = new URLSearchParams(search).get("file");
-	if (old) {
-		return old;
-	}
+export function fileInAddress(pathname: string): string | undefined {
 	if (!pathname.startsWith(prefix) || pathname.length === prefix.length) {
 		return undefined;
 	}

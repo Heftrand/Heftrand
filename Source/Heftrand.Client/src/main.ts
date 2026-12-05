@@ -566,7 +566,7 @@ async function deleteWorksheet(file: string) {
 
 async function connect(settings: Settings) {
 	// Read before the sync below shows the files and with them the address.
-	const shown = fileInAddress(location);
+	const shown = fileInAddress(location.pathname);
 	setStatus(t("Opening repository…"), "busy");
 	try {
 		repository = await Repository.open(settings);
@@ -1047,9 +1047,8 @@ moreMenu.addEventListener("click", event => {
 	}
 });
 window.addEventListener("beforeprint", showPrintDetails);
-history.replaceState(history.state, "", addressOf(fileInAddress(location)));
 window.addEventListener("popstate", async () => {
-	const file = fileInAddress(location);
+	const file = fileInAddress(location.pathname);
 	if (repository && file && file !== currentFile && (await repository.listWorksheets()).includes(file)) {
 		await open(file, false);
 	} else {
