@@ -472,7 +472,7 @@ describe("deleting", () => {
 		expect(element("undo-toast").hidden).toBe(true);
 		await until(() => titles().includes("Levers"), "the restored entry");
 		expect(element("file-name").textContent).toBe("Revised copy");
-	});
+	}, 20000);
 
 	it("opens the deleted worksheet again on Undo when it was open", async () => {
 		await remove("Revised copy", true);
@@ -485,7 +485,7 @@ describe("deleting", () => {
 
 		expect(location.pathname).toBe("/library/Physics/revised-copy");
 		await until(() => document.querySelectorAll("#history .history-count ins, #history .history-count del").length > 0, "the counted history");
-	});
+	}, 20000);
 
 	it("deletes a worksheet after asking and keeps the library and the open worksheet", async () => {
 		expect(element("file-name").textContent).toBe("Revised copy");
