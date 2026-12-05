@@ -39,15 +39,16 @@ describe("tasks of other worksheets", () => {
 });
 
 describe("task picker", () => {
-	it("lists each task with its points and worksheet, narrows the list with the filters and resolves with a copy of the chosen task", async () => {
-		const picked = pickTask(all);
+	it("lists the worksheets first, narrows them with the filters and shows the tasks of the chosen one", () => {
+		void pickTask(all);
 		const [subject, grade, topic] = dialog()!.querySelectorAll("select");
+		const back = dialog()!.querySelector<HTMLButtonElement>(".task-bank-back")!;
 
 		expect(dialog()!.open).toBe(true);
+		expect(back.hidden).toBe(true);
 		expect(shown()).toEqual([
-			["Name the parts of the lever.", "4 P", "Levers · Physics · Grade 8"],
-			["Draw a lever.", "Levers · Physics · Grade 8"],
-			["Add 1/2 and 1/4.", "2", "Fractions · Mathematics · Grade 6"],
+			["Levers", "2 tasks", "Physics · Grade 8"],
+			["Fractions", "1 task", "Mathematics · Grade 6"],
 		]);
 		expect([...topic.options].map(option => option.value)).toEqual(["", "Fractions", "Mechanics"]);
 
@@ -56,11 +57,31 @@ describe("task picker", () => {
 		subject.value = "Mathematics";
 		fire(subject, "change");
 		expect(shown()).toEqual([]);
-		expect(dialog()!.querySelector("ul")!.dataset.empty).toBe("No task matches these filters.");
+		expect(dialog()!.querySelector("ul")!.dataset.empty).toBe("No worksheet matches these filters.");
 
 		subject.value = "";
 		fire(subject, "change");
+		dialog()!.querySelector<HTMLButtonElement>("li button")!.click();
+		expect(shown()).toEqual([["Name the parts of the lever.", "4 P", ""], ["Draw a lever.", ""]]);
+		expect(back.hidden).toBe(false);
+		expect(dialog()!.querySelector<HTMLElement>(".task-bank-filters")!.hidden).toBe(true);
+
+		back.click();
+		expect(shown()).toHaveLength(1);
+		dialog()!.dispatchEvent(new Event("cancel", { cancelable: true }));
+	});
+
+	it("finds tasks across all worksheets with the search and resolves with a copy of the chosen task", async () => {
+		const picked = pickTask(all);
 		const search = dialog()!.querySelector("input")!;
+		search.value = "a";
+		fire(search, "input");
+		expect(shown()).toEqual([
+			["Name the parts of the lever.", "4 P", "Levers · Physics · Grade 8"],
+			["Draw a lever.", "Levers · Physics · Grade 8"],
+			["Add 1/2 and 1/4.", "2", "Fractions · Mathematics · Grade 6"],
+		]);
+
 		search.value = "parts";
 		fire(search, "input");
 		dialog()!.querySelector<HTMLButtonElement>("li button")!.click();

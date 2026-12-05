@@ -29,22 +29,35 @@ export function firstLine(task: JSONContent): string {
 	return textOf(task.content?.[0] ?? {}).replace(/\s+/g, " ").trim();
 }
 
+const matchesSheet = (entry: Entry, filter: TaskFilter) => (!filter.subject || entry.subject === filter.subject)
+	&& (!filter.grade || entry.grade === filter.grade)
+	&& (!filter.topic || entry.topics.includes(filter.topic));
+
 export function matchesTask({ entry, task }: BankTask, filter: TaskFilter): boolean {
 	const query = filter.query.trim().toLowerCase();
-	return (!filter.subject || entry.subject === filter.subject)
-		&& (!filter.grade || entry.grade === filter.grade)
-		&& (!filter.topic || entry.topics.includes(filter.topic))
-		&& (!query || [textOf(task), entry.title].some(text => text.toLowerCase().includes(query)));
+	return matchesSheet(entry, filter) && (!query || [textOf(task), entry.title].some(text => text.toLowerCase().includes(query)));
 }
+
+const sourceOf = (entry: Entry) => [entry.subject, entry.grade && t("Grade {grade}", { grade: entry.grade })].filter(Boolean);
 
 /** The copy starts no new numbering, since where the source restarted it says nothing about the new worksheet. */
 const copyOf = (task: JSONContent): JSONContent => structuredClone({ ...task, attrs: { ...task.attrs, restart: false } });
 
-/** Resolves with a copy of the chosen task, or null when the teacher closes the picker. */
+/**
+ * Resolves with a copy of the chosen task, or null when the teacher closes the picker.
+ * It lists the worksheets first, so a large library does not open as one long list of tasks; a search finds tasks across all of them.
+ */
 export function pickTask(tasks: BankTask[]): Promise<JSONContent | null> {
+	const sheets = [...new Set(tasks.map(({ entry }) => entry))];
+	let sheet: Entry | undefined;
 	const dialog = document.createElement("dialog");
 	dialog.className = "task-bank";
 	const header = dialog.appendChild(document.createElement("header"));
+	const back = header.appendChild(document.createElement("button"));
+	back.type = "button";
+	back.className = "icon-button task-bank-back";
+	back.title = t("All worksheets");
+	back.innerHTML = `<svg class="icon"><use href="#i-chevron"/></svg>`;
 	const search = header.appendChild(document.createElement("input"));
 	search.type = "search";
 	search.placeholder = t("Search tasks and worksheets");
@@ -68,8 +81,24 @@ export function pickTask(tasks: BankTask[]): Promise<JSONContent | null> {
 	const topic = select(t("All topics"), tasks.flatMap(({ entry }) => entry.topics));
 	const list = dialog.appendChild(document.createElement("ul"));
 	list.className = "task-bank-list";
-	list.dataset.empty = tasks.length === 0 ? t("No other worksheet has tasks yet.") : t("No task matches these filters.");
 	document.body.append(dialog);
+	const row = (line: string, count: string, source: string[], choose: () => void) => {
+		const button = document.createElement("button");
+		button.type = "button";
+		const first = button.appendChild(document.createElement("span"));
+		first.className = "task-bank-line";
+		first.textContent = line;
+		if (count) {
+			const label = button.appendChild(document.createElement("span"));
+			label.className = "task-bank-points";
+			label.textContent = count;
+		}
+		button.appendChild(document.createElement("small")).textContent = source.join(" · ");
+		button.addEventListener("click", choose);
+		const item = document.createElement("li");
+		item.append(button);
+		return item;
+	};
 	return new Promise(resolve => {
 		const finish = (result: JSONContent | null) => {
 			resolve(result);
@@ -78,26 +107,35 @@ export function pickTask(tasks: BankTask[]): Promise<JSONContent | null> {
 		};
 		const show = () => {
 			const filter = { query: search.value, subject: subject.value, grade: grade.value, topic: topic.value };
-			list.replaceChildren(...tasks.filter(task => matchesTask(task, filter)).map(({ entry, task }) => {
-				const button = document.createElement("button");
-				button.type = "button";
-				const line = button.appendChild(document.createElement("span"));
-				line.className = "task-bank-line";
-				line.textContent = firstLine(task) || t("Task");
+			back.hidden = !sheet;
+			filters.hidden = Boolean(sheet);
+			search.placeholder = sheet ? t("Search the tasks of {title}", { title: sheet.title }) : t("Search tasks and worksheets");
+			if (!sheet && !filter.query.trim()) {
+				list.dataset.empty = tasks.length === 0 ? t("No other worksheet has tasks yet.") : t("No worksheet matches these filters.");
+				list.replaceChildren(...sheets.filter(entry => matchesSheet(entry, filter)).map(entry => {
+					const count = tasks.filter(task => task.entry === entry).length;
+					return row(entry.title, count === 1 ? t("1 task") : t("{count} tasks", { count }), sourceOf(entry), () => {
+						sheet = entry;
+						search.value = "";
+						show();
+						search.focus();
+					});
+				}));
+				return;
+			}
+			list.dataset.empty = t("No task matches these filters.");
+			list.replaceChildren(...tasks.filter(task => (!sheet || task.entry === sheet) && matchesTask(task, filter)).map(({ entry, task }) => {
 				const points = Number(task.attrs?.points) || 0;
-				if (points > 0) {
-					const label = button.appendChild(document.createElement("span"));
-					label.className = "task-bank-points";
-					label.textContent = `${points} ${task.attrs?.label ?? ""}`.trim();
-				}
-				const source = button.appendChild(document.createElement("small"));
-				source.textContent = [entry.title, entry.subject, entry.grade && t("Grade {grade}", { grade: entry.grade })].filter(Boolean).join(" · ");
-				button.addEventListener("click", () => finish(copyOf(task)));
-				const item = document.createElement("li");
-				item.append(button);
-				return item;
+				const count = points > 0 ? `${points} ${task.attrs?.label ?? ""}`.trim() : "";
+				return row(firstLine(task) || t("Task"), count, sheet ? [] : [entry.title, ...sourceOf(entry)], () => finish(copyOf(task)));
 			}));
 		};
+		back.addEventListener("click", () => {
+			sheet = undefined;
+			search.value = "";
+			show();
+			search.focus();
+		});
 		search.addEventListener("input", show);
 		for (const element of [subject, grade, topic]) {
 			element.addEventListener("change", show);

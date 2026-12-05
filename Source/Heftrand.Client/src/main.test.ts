@@ -2173,7 +2173,10 @@ describe("task from another worksheet", () => {
 		document.querySelector<HTMLButtonElement>(".palette [data-command=taskBank]")!.click();
 		await until(() => document.querySelector("dialog.task-bank li") !== null, "the task picker");
 
-		expect(document.querySelector("dialog.task-bank li")!.textContent).toBe("Name the parts.3 PLevers · Physics · Grade 8");
+		expect(document.querySelector("dialog.task-bank li")!.textContent).toBe("Levers1 taskPhysics · Grade 8");
+
+		document.querySelector<HTMLButtonElement>("dialog.task-bank li button")!.click();
+		expect(document.querySelector("dialog.task-bank li")!.textContent).toBe("Name the parts.3 P");
 
 		document.querySelector<HTMLButtonElement>("dialog.task-bank li button")!.click();
 		await until(() => editor.getJSON().content!.length > 1, "the inserted task");

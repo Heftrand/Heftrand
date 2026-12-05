@@ -4871,6 +4871,14 @@ dialog {
 	flex: 1;
 }
 
+.task-bank-back .icon {
+	rotate: 90deg;
+}
+
+.task-bank [hidden] {
+	display: none;
+}
+
 .task-bank-list {
 	list-style: none;
 	margin: 0;
