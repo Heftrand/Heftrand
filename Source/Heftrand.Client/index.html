@@ -292,6 +292,16 @@
 	<div class="layout">
 		<aside class="palette">
 			<input id="block-search" class="block-search" type="search" placeholder="Search blocks" aria-label="Search blocks" autocomplete="off">
+			<section class="block-group" data-group="text">
+				<h2><button class="group-toggle" aria-expanded="true"><svg class="icon small"><use href="#i-chevron"/></svg>In the text<span class="count"></span></button></h2>
+				<div class="group-blocks">
+					<button data-command="math" title="Formula"><svg class="icon"><use href="#i-formula"/></svg><span>Formula</span></button>
+					<button data-command="gap" title="Gap"><svg class="icon"><use href="#i-gap"/></svg><span>Gap</span></button>
+					<button data-command="circle" title="Circle to tick, for example in a table"><svg class="icon"><use href="#i-circle"/></svg><span>Answer circle</span></button>
+					<button data-command="answerLine" title="Line to write on, up to the end of the line"><svg class="icon"><use href="#i-answer-line"/></svg><span>Answer line</span></button>
+					<button data-command="link" data-format="link" title="Link"><svg class="icon"><use href="#i-link"/></svg><span>Link</span></button>
+				</div>
+			</section>
 			<section class="block-group" data-group="tasks">
 				<h2><button class="group-toggle" aria-expanded="true"><svg class="icon small"><use href="#i-chevron"/></svg>Tasks<span class="count"></span></button></h2>
 				<div class="group-blocks">
@@ -349,12 +359,6 @@
 			<span class="separator"></span>
 			<button class="icon-button" popovertarget="size-menu" title="Text size"><svg class="icon"><use href="#i-size"/></svg><span id="size-value" class="value">Normal</span></button>
 			<button class="icon-button" popovertarget="color-menu" title="Text color"><svg class="icon"><use href="#i-color"/></svg><span id="color-value" class="swatch value"></span></button>
-			<span class="separator"></span>
-			<button class="icon-button" data-command="link" data-format="link" title="Link"><svg class="icon"><use href="#i-link"/></svg><span>Link</span></button>
-			<button class="icon-button" data-command="math" title="Formula"><svg class="icon"><use href="#i-formula"/></svg><span>Formula</span></button>
-			<button class="icon-button" data-command="gap" title="Gap"><svg class="icon"><use href="#i-gap"/></svg><span>Gap</span></button>
-			<button class="icon-button" data-command="circle" title="Circle to tick, for example in a table"><svg class="icon"><use href="#i-circle"/></svg><span>Answer circle</span></button>
-			<button class="icon-button" data-command="answerLine" title="Line to write on, up to the end of the line"><svg class="icon"><use href="#i-answer-line"/></svg><span>Answer line</span></button>
 		</div>
 		<div id="figure-menu" class="menu figure-menu" popover></div>
 		<div id="maths-menu" class="menu figure-menu" popover></div>

@@ -1013,7 +1013,7 @@ for (const button of document.querySelectorAll<HTMLButtonElement>("[data-command
 	}
 }
 /** Disabled where the schema does not allow the inline content, for example when a whole block is selected. */
-const insertButtons = ["link", "math", "gap", "circle", "answerLine"].map(command => document.querySelector<HTMLButtonElement>(`.text-tools [data-command=${command}]`)!);
+const insertButtons = ["link", "math", "gap", "circle", "answerLine"].map(command => document.querySelector<HTMLButtonElement>(`.palette [data-command=${command}]`)!);
 enableTextTools(editor, element("text-tools"));
 
 const palette = document.querySelector<HTMLElement>(".palette")!;
@@ -1051,7 +1051,9 @@ blockSearch.addEventListener("input", showBlocks);
 blockSearch.addEventListener("keydown", event => {
 	if (event.key === "Enter" && blockSearch.value.trim()) {
 		event.preventDefault();
-		palette.querySelector<HTMLButtonElement>(".group-blocks button:not([hidden])")?.click();
+		const query = blockSearch.value.trim().toLowerCase();
+		const matches = [...palette.querySelectorAll<HTMLButtonElement>(".group-blocks button:not([hidden])")];
+		(matches.find(button => button.textContent!.toLowerCase().includes(query)) ?? matches[0])?.click();
 	} else if (event.key === "Escape") {
 		event.preventDefault();
 		blockSearch.value = "";
@@ -1060,7 +1062,8 @@ blockSearch.addEventListener("keydown", event => {
 });
 showBlocks();
 
-const slashMenuKey = enableSlashMenu(editor, [...blockGroups.map(blocksOf), insertButtons], source => {
+/** The slash menu lists the blocks first and the items for the text last, as it opens on an empty line. */
+const slashMenuKey = enableSlashMenu(editor, [...blockGroups.filter(group => group.dataset.group !== "text").map(blocksOf), insertButtons], source => {
 	if (source.dataset.command) {
 		commands[source.dataset.command]();
 		return;

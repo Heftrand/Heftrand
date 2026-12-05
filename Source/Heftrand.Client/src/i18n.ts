@@ -113,6 +113,7 @@ const german: Record<string, string> = {
 	"Circle to tick, for example in a table": "Kreis zum Ankreuzen, zum Beispiel in einer Tabelle",
 	"Answer line": "Antwortlinie",
 	"Line to write on, up to the end of the line": "Linie zum Schreiben, bis zum Ende der Zeile",
+	"In the text": "Im Text",
 	"Grading": "Bewertung",
 	"Layout": "Gestaltung",
 	"Heading": "Überschrift",

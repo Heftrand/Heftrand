@@ -704,7 +704,7 @@ describe("text format", () => {
 	});
 
 	it("disables inserting into the text while a whole block is selected", () => {
-		const insertButtons = ["link", "math", "gap", "circle", "answerLine"].map(command => document.querySelector<HTMLButtonElement>(`.text-tools [data-command=${command}]`)!);
+		const insertButtons = ["link", "math", "gap", "circle", "answerLine"].map(command => document.querySelector<HTMLButtonElement>(`.palette [data-command=${command}]`)!);
 		editor.commands.setContent("<p>Name:</p>");
 		editor.commands.setNodeSelection(0);
 
@@ -764,7 +764,7 @@ describe("side panel", () => {
 
 	it("groups the blocks with their number and opens and closes a group, remembering it", () => {
 		const toggle = group("grading").querySelector<HTMLButtonElement>(".group-toggle")!;
-		expect([...document.querySelectorAll(".block-group .count")].map(count => count.textContent)).toEqual(["8", "4", "2", "9"]);
+		expect([...document.querySelectorAll(".block-group .count")].map(count => count.textContent)).toEqual(["5", "8", "4", "2", "9"]);
 
 		toggle.click();
 		expect(toggle.getAttribute("aria-expanded")).toBe("false");
@@ -785,11 +785,23 @@ describe("side panel", () => {
 		press(search, "Escape");
 		expect(search.value).toBe("");
 		expect(shown()).not.toContain("Point summary");
-		expect(shown()).toHaveLength(21);
+		expect(shown()).toHaveLength(26);
 		group("grading").querySelector<HTMLButtonElement>(".group-toggle")!.click();
 	});
 
-	it("inserts the first matching block with Enter", () => {
+	it("inserts a formula at the cursor with the button in the side panel", async () => {
+		editor.commands.setContent("<p>Half is </p>");
+		editor.commands.setTextSelection(9);
+		document.querySelector<HTMLButtonElement>(".palette [data-command=math]")!.click();
+		const input = [...document.querySelectorAll<HTMLInputElement>(".value-popover input")].at(-1)!;
+		input.value = "\\frac{1}{2}";
+		press(input, "Enter");
+		await until(() => editor.getJSON().content![0].content!.length > 1, "the formula");
+
+		expect(editor.getJSON().content![0].content![1]).toEqual({ type: "math", attrs: { latex: "\\frac{1}{2}" } });
+	});
+
+	it("inserts the first block whose label matches with Enter, before blocks that match only by their title", () => {
 		editor.commands.setContent([{ type: "paragraph", content: [{ type: "text", text: "Before." }] }, { type: "paragraph" }]);
 		editor.commands.setTextSelection(editor.state.doc.content.size - 1);
 		type(search, "tab");
