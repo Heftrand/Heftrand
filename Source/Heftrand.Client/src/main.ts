@@ -778,9 +778,14 @@ element<HTMLInputElement>("image-input").addEventListener("change", async event 
 	}
 	const { path, bytes } = await imagePath(file);
 	await queue(() => repository!.write(path.slice(1), bytes));
-	if (image) {
-		const tr = editor.state.tr.setNodeAttribute(image.pos, "src", path);
-		editor.view.dispatch(tr.setSelection(NodeSelection.create(tr.doc, image.pos)));
+	// The document may have changed during the upload, so the image is found again by its unchanged node.
+	let pos: number | undefined;
+	editor.state.doc.descendants((node, at) => {
+		pos ??= image && node === image.node ? at : undefined;
+	});
+	if (pos !== undefined) {
+		const tr = editor.state.tr.setNodeAttribute(pos, "src", path);
+		editor.view.dispatch(tr.setSelection(NodeSelection.create(tr.doc, pos)));
 	} else {
 		insertInTaskOrAfter({ type: "image", attrs: { src: path, alt: "", width: 50 } });
 	}
