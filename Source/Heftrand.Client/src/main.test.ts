@@ -2454,10 +2454,10 @@ describe("new storage location", () => {
 		element("edit-connection").click();
 		(form.elements.namedItem("url") as HTMLInputElement).value = fresh;
 		form.requestSubmit(form.querySelector<HTMLButtonElement>("button.primary")!);
-		await until(() => server.show("fresh", "getting-started.md") !== undefined, "the getting started worksheet");
-		await until(() => element("file-name").textContent === "Getting started with Heftrand", "opening the getting started worksheet");
+		await until(() => server.show("fresh", "first-steps.md") !== undefined, "the getting started worksheet");
+		await until(() => element("file-name").textContent === "First Steps", "opening the getting started worksheet");
 
-		expect(server.show("fresh", "getting-started.md")).toBe(gettingStarted("en").markdown);
+		expect(server.show("fresh", "first-steps.md")).toBe(gettingStarted("en").markdown);
 		expect(document.querySelector("main .ProseMirror")!.textContent).toContain("This worksheet shows you how Heftrand works");
 		expect(element("start").hidden).toBe(true);
 	});

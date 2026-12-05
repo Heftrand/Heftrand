@@ -5,5 +5,5 @@ import type { Language } from "./i18n";
 /** The worksheet a new storage location starts with, so a first-time user sees how Heftrand works on a real sheet. */
 export function gettingStarted(language: Language): { file: string; markdown: string } {
 	const markdown = (language === "de" ? de : en).replace(/\r\n/g, "\n");
-	return { file: language === "de" ? "erste-schritte.md" : "getting-started.md", markdown };
+	return { file: language === "de" ? "erste-schritte.md" : "first-steps.md", markdown };
 }

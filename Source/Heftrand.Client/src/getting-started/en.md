@@ -1,5 +1,5 @@
 ---
-title: Getting started with Heftrand
+title: First Steps
 subtitle: Read me, change me, print me
 color: blue
 footer: Page {page} / {pages}

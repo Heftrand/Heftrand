@@ -1,5 +1,5 @@
 ---
-title: Erste Schritte mit Heftrand
+title: Erste Schritte
 subtitle: Lies mich, ändere mich, drucke mich aus
 color: blue
 footer: Seite {page} / {pages}

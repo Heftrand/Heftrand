@@ -49,7 +49,7 @@ describe("first start", () => {
 
 		expect(element("status-hint").textContent).toBe("Only in this browser");
 		expect(element("sync").textContent).toBe("Connect GitHub");
-		await until(() => element("file-name").textContent === "Getting started with Heftrand", "the getting started worksheet");
+		await until(() => element("file-name").textContent === "First Steps", "the getting started worksheet");
 		expect(document.querySelector(".ProseMirror")!.textContent).toContain("This worksheet shows you how Heftrand works");
 
 		element("file-button").click();
@@ -62,7 +62,7 @@ describe("first start", () => {
 		element("file-button").click();
 		await until(() => document.querySelectorAll("#library-list .entry").length === 2, "the library");
 
-		expect([...document.querySelectorAll("#library-list strong")].map(title => title.textContent)).toEqual(["Fractions", "Getting started with Heftrand"]);
+		expect([...document.querySelectorAll("#library-list strong")].map(title => title.textContent).sort()).toEqual(["First Steps", "Fractions"]);
 		await until(() => document.querySelectorAll("#history li").length > 0, "the history");
 		expect(fetched).not.toHaveBeenCalled();
 	});
