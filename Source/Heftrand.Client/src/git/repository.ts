@@ -355,6 +355,10 @@ export class Repository {
 		}
 	}
 
+	async hasCommits(): Promise<boolean> {
+		return await this.resolve("HEAD") !== undefined;
+	}
+
 	private resolve(ref: string): Promise<string | undefined> {
 		return git.resolveRef({ fs: this.fs, dir, ref }).catch(() => undefined);
 	}
