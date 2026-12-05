@@ -1,7 +1,7 @@
 import { Node, type Editor } from "@tiptap/core";
 import type { Node as PmNode } from "@tiptap/pm/model";
 import { maxStampColumns, minStampColumns, stampCardModes } from "../format/markdown";
-import { sheetLanguage, t } from "../i18n";
+import { t } from "../i18n";
 
 export interface StampCardTask {
 	title: string;
@@ -13,12 +13,8 @@ export interface StampCardSheet extends StampCardTask {
 }
 
 export interface StampCardContent {
-	/** The title of the package, or else the name of the folder. */
-	title: string;
 	/** The color of the package, or empty for the header color of the worksheet. */
 	color: string;
-	subject: string;
-	grade: string;
 	/** The other worksheets of the folder, in the order of the package. */
 	sheets: StampCardSheet[];
 }
@@ -36,7 +32,7 @@ declare module "@tiptap/core" {
 
 type StampCardSource = (file: string) => Promise<StampCardContent>;
 
-const noContent = (): StampCardContent => ({ title: "", color: "", subject: "", grade: "", sheets: [] });
+const noContent = (): StampCardContent => ({ color: "", sheets: [] });
 let source: StampCardSource = async () => noContent();
 const loads = new WeakMap<HTMLElement, Promise<void>>();
 
@@ -131,26 +127,15 @@ function stampCardView(initial: PmNode, getPos: () => number | undefined, editor
 	const columnButtons = Array.from({ length: maxStampColumns - minStampColumns + 1 }, (_, index) => minStampColumns + index)
 		.map(columns => toggle(String(columns), { columns }, t("Number of columns")));
 	const body = element("div", "stamp-card-body", dom);
-	const header = element("header", "stamp-card-header", body);
-	const heading = element("div", "stamp-card-heading", header);
-	const title = element("strong", "stamp-card-title", heading);
-	const packageTitle = element("span", "stamp-card-package", heading);
-	const details = element("span", "stamp-card-details", heading);
-	/** The same word in English and German, so it needs no translation. */
-	element("span", "stamp-card-name", header).textContent = "Name:";
 	const groups = element("div", "stamp-card-groups", body);
 	const hint = element("p", "stamp-card-hint", body);
 	const show = () => {
-		const to = sheetLanguage(dom.closest("[lang]")?.getAttribute("lang"));
 		const { per, columns } = node.attrs;
 		for (const { button, attrs } of [...perButtons, ...columnButtons]) {
 			button.setAttribute("aria-pressed", String(Object.entries(attrs).every(([key, value]) => node.attrs[key] === value)));
 		}
 		dom.dataset.per = per;
 		groups.style.setProperty("--columns", String(columns));
-		title.textContent = t("Stamp card", {}, to);
-		packageTitle.textContent = content?.title ?? "";
-		details.textContent = [content?.subject, content?.grade && t("Grade {grade}", { grade: content.grade }, to)].filter(Boolean).join(" · ");
 		if (content?.color) {
 			body.dataset.color = content.color;
 		} else {

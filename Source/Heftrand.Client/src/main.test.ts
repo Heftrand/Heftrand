@@ -2356,7 +2356,7 @@ describe("stamp card", () => {
 		server.commit("other", "Stations/coordinates.md", "---\ntitle: Coordinates\ndifficulty: 2\n---\n\n:::task\nPlot the points.\n:::\n");
 		server.commit("other", "Stations/compass.md", "---\ntitle: Compass work\n---\n\nDraw circles.\n");
 		server.commit("other", "Stations/area.md", "---\ntitle: Area\n---\n\nMeasure.\n");
-		server.commit("other", "Stations/card.md", "---\ntitle: Card\nsubject: Mathematics\ngrade: 6\n---\n\n::stampcard\n");
+		server.commit("other", "Stations/card.md", "---\ntitle: Card\n---\n\n::stampcard\n");
 		await saveAndSync();
 		await openLibrary();
 		[...document.querySelectorAll<HTMLElement>("#library-list .entry")].find(entry => entry.querySelector("strong")?.textContent === "Card")!.click();
@@ -2364,7 +2364,6 @@ describe("stamp card", () => {
 		await until(() => document.querySelector("main .stamp-tile") !== null, "the stamp card");
 
 		expect(tiles(card())).toEqual(["1 Compass work", "2 Coordinates", "3 Area"]);
-		expect(card().querySelector(".stamp-card-header")!.textContent).toBe("Stamp cardGeometry stationsMathematics · Grade 6Name:");
 		expect(card().querySelector<HTMLElement>(".stamp-card-body")!.dataset.color).toBe("green");
 		expect(card().querySelector(".stars")!.getAttribute("data-difficulty")).toBe("2");
 	});

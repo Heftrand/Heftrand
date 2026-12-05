@@ -36,7 +36,7 @@ describe("stamp card block", () => {
 		editor?.destroy();
 		asked.length = 0;
 	});
-	const content = (more: Partial<StampCardContent> = {}): StampCardContent => ({ title: "Geometry", color: "green", subject: "Mathematics", grade: "6", sheets, ...more });
+	const content = (more: Partial<StampCardContent> = {}): StampCardContent => ({ color: "green", sheets, ...more });
 	const load = async (source: string, file: string | undefined = "Geometry/card.md", collected = content()) => {
 		setStampCardSource(async from => {
 			asked.push(from);
@@ -53,11 +53,10 @@ describe("stamp card block", () => {
 	]);
 	const markdown = () => serializeWorksheet({ meta: {}, content: editor!.getJSON() });
 
-	it("shows a tile per worksheet of the folder under a header with the package, the subject and the grade", async () => {
+	it("shows a tile per worksheet of the folder in the color of the package", async () => {
 		const card = await load("::stampcard\n");
 
 		expect(asked).toEqual(["Geometry/card.md"]);
-		expect(card.querySelector(".stamp-card-header")!.textContent).toBe("Stamp cardGeometryMathematics · Grade 6Name:");
 		expect(card.querySelector<HTMLElement>(".stamp-card-body")!.dataset.color).toBe("green");
 		expect(card.querySelector<HTMLElement>(".stamp-card-groups")!.style.getPropertyValue("--columns")).toBe("3");
 		expect(tiles(card)).toEqual([["Coordinates", "1", "1"], ["Compass work", "2", undefined], ["Congruence", "3", "3"]]);
@@ -89,7 +88,7 @@ describe("stamp card block", () => {
 	});
 
 	it("hints that there is nothing to stamp yet when the folder has no other worksheets or they have no tasks", async () => {
-		const empty = await load("::stampcard\n", "card.md", content({ title: "", color: "", sheets: [] }));
+		const empty = await load("::stampcard\n", "card.md", content({ color: "", sheets: [] }));
 
 		expect(empty.querySelector(".stamp-card-hint")!.textContent).toBe("There are no other worksheets in this folder yet.");
 		expect(empty.querySelector<HTMLElement>(".stamp-card-hint")!.hidden).toBe(false);
@@ -106,17 +105,17 @@ describe("stamp card block", () => {
 		let finish: (content: StampCardContent) => void = () => undefined;
 		setStampCardSource(from => {
 			asked.push(from);
-			return from === "Slow/card.md" ? new Promise(resolve => finish = resolve) : Promise.resolve(content({ title: "Algebra", sheets: [sheets[2]] }));
+			return from === "Slow/card.md" ? new Promise(resolve => finish = resolve) : Promise.resolve(content({ color: "blue", sheets: [sheets[2]] }));
 		});
 
 		setStampCardFile(editor!, "Slow/card.md");
 		setStampCardFile(editor!, "Algebra/card.md");
 		await stampCardsLoaded(card);
-		finish(content({ title: "Slow" }));
+		finish(content());
 		await new Promise(resolve => setTimeout(resolve));
 
 		expect(asked).toEqual(["Geometry/card.md", "Slow/card.md", "Algebra/card.md"]);
-		expect(card.querySelector(".stamp-card-package")!.textContent).toBe("Algebra");
+		expect(card.querySelector<HTMLElement>(".stamp-card-body")!.dataset.color).toBe("blue");
 		expect(tiles(card)).toEqual([["Congruence", "1", "3"]]);
 	});
 

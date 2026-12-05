@@ -1272,17 +1272,13 @@ setStampCardSource(async file => {
 	const folder = folderOf(file);
 	const read = (path: string) => repository?.read(path).catch(() => "") ?? Promise.resolve("");
 	const pack = parsePackage(folder ? await read(`${folder}/${packageFile}`) : "");
-	const own = entryOf(file, readMeta(await read(file)));
 	const others = (await repository?.listWorksheets() ?? []).filter(other => other !== file && folderOf(other) === folder);
 	const sheets = await Promise.all(others.map(async other => {
 		const markdown = await read(other);
 		return { ...entryOf(other, readMeta(markdown)), markdown };
 	}));
 	return {
-		title: pack.title || folder.slice(folder.lastIndexOf("/") + 1),
 		color: pack.color,
-		subject: own.subject,
-		grade: own.grade,
 		sheets: inPackageOrder(sheets, pack.order).map(sheet => ({
 			title: sheet.title,
 			difficulty: Number(sheet.difficulty) || 0,
