@@ -1029,7 +1029,10 @@ for (const menu of document.querySelectorAll<HTMLElement>(".menu")) {
 		menu.style.left = `${Math.max(8, Math.min(anchor.left, document.documentElement.clientWidth - menu.offsetWidth - 8))}px`;
 	});
 }
-element("print").addEventListener("click", () => window.print());
+element("print-now").addEventListener("click", () => {
+	element("print-menu").hidePopover();
+	window.print();
+});
 const moreMenu = element("more-menu");
 moreMenu.addEventListener("click", event => {
 	const button = (event.target as HTMLElement).closest("button");
