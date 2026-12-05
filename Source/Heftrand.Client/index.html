@@ -122,6 +122,14 @@
 		<button data-click="open-settings"><svg class="icon"><use href="#i-settings"/></svg>About Heftrand and settings</button>
 	</div>
 	<div id="print-menu" class="menu print-menu" popover>
+		<fieldset>
+			<legend>Print</legend>
+			<span class="segmented">
+				<label><input type="radio" name="print-version" value="worksheet" checked>Worksheet</label>
+				<label><input type="radio" name="print-version" value="solution">Solution sheet</label>
+				<label><input type="radio" name="print-version" value="both">Both</label>
+			</span>
+		</fieldset>
 		<div class="field">
 			<span class="field-label"><label for="language">Language</label><button type="button" class="info-button" popovertarget="language-info" aria-label="More about the language"><svg class="icon small"><use href="#i-info"/></svg></button></span>
 			<select id="language" name="language" form="details">
@@ -306,6 +314,7 @@
 					<input id="title" placeholder="Title" autocomplete="off">
 					<input id="subtitle" placeholder="Subheadline, for example Mathematics · Numbers · Grade 7" autocomplete="off">
 					<p id="points-total" class="points-total" hidden></p>
+					<span class="solution-label"></span>
 				</header>
 				<div id="editor"></div>
 				<button id="block-handle" class="block-handle" title="Select this block" hidden><svg class="icon"><use href="#i-grip"/></svg></button>
