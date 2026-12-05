@@ -212,6 +212,7 @@ const german: Record<string, string> = {
 	"Free text": "Freier Text",
 	"Right angle": "Rechter Winkel",
 	"Hidden": "Versteckt",
+	"Helper point, not drawn": "Hilfspunkt, wird nicht gezeichnet",
 	"Position of the name": "Position des Namens",
 	"Automatic": "Automatisch",
 	"Above": "Oben",
