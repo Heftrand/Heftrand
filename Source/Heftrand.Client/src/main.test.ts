@@ -687,6 +687,28 @@ describe("blocks menu", () => {
 		expect(editor.getJSON().content!.map(block => block.type)).toEqual(["figure", "paragraph"]);
 	});
 
+	it("moves the focus into the figure templates opened from the slash menu and goes back to the cursor with Escape", () => {
+		const figureMenu = document.getElementById("figure-menu")!;
+		const templates = [...figureMenu.querySelectorAll<HTMLButtonElement>("button")];
+		editor.commands.setContent([{ type: "paragraph", content: [{ type: "text", text: "Before." }] }, { type: "paragraph" }]);
+		editor.commands.setTextSelection(editor.state.doc.content.size - 1);
+		editor.commands.insertContent("/");
+		editor.commands.insertContent("fig");
+		press(editor.view.dom, "Enter");
+
+		expect(document.activeElement).toBe(templates[0]);
+		press(templates[0], "ArrowDown");
+		expect(document.activeElement).toBe(templates[3]);
+		press(templates[3], "ArrowLeft");
+		expect(document.activeElement).toBe(templates[2]);
+		const escape = press(templates[2], "Escape");
+
+		expect(escape.defaultPrevented).toBe(true);
+		expect("popoverOpen" in figureMenu.dataset).toBe(false);
+		expect(document.activeElement).toBe(editor.view.dom);
+		expect(editor.state.selection.from).toBe(editor.state.doc.content.size - 1);
+	});
+
 	it("inserts a gap from the slash menu into the paragraph in place of the slash and its filter", async () => {
 		editor.commands.setContent([{ type: "paragraph", content: [{ type: "text", text: "Before." }] }, { type: "paragraph" }]);
 		editor.commands.setTextSelection(editor.state.doc.content.size - 1);

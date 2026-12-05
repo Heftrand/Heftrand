@@ -780,6 +780,7 @@ const slashMenuKey = enableSlashMenu(editor, [[...document.querySelectorAll<HTML
 	}
 	figureAnchor = caret(editor.state.selection.from);
 	figureMenu.showPopover();
+	figureMenu.querySelector("button")!.focus();
 });
 
 /** Applies a mark with one attribute, or removes it for the empty value that stands for the default. */
@@ -805,6 +806,20 @@ let figureAnchor: DOMRect | undefined;
 figureMenu.addEventListener("toggle", event => {
 	if ((event as ToggleEvent).newState !== "open") {
 		figureAnchor = undefined;
+	}
+});
+/** The templates lie in rows of three, so the arrow keys move through the grid. Opened from the slash menu, Escape goes back to where the cursor was. */
+figureMenu.addEventListener("keydown", event => {
+	const templates = [...figureMenu.querySelectorAll<HTMLButtonElement>("button")];
+	const index = templates.indexOf(document.activeElement as HTMLButtonElement);
+	const step = ({ ArrowLeft: -1, ArrowRight: 1, ArrowUp: -3, ArrowDown: 3 } as Record<string, number>)[event.key];
+	if (event.key === "Escape" && figureAnchor) {
+		event.preventDefault();
+		figureMenu.hidePopover();
+		editor.view.focus();
+	} else if (step && index >= 0) {
+		event.preventDefault();
+		templates[Math.max(0, Math.min(templates.length - 1, index + step))].focus();
 	}
 });
 figureMenu.append(...figureTemplates.map(template => {
