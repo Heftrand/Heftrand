@@ -44,7 +44,6 @@ describe("first start", () => {
 	});
 
 	it("creates and lists a worksheet only in this browser, without any network", async () => {
-		window.prompt = () => "Fractions";
 		element("try-first").click();
 		await until(() => status()?.startsWith("Your worksheets are only in this browser"), "the browser-only start");
 
@@ -54,6 +53,9 @@ describe("first start", () => {
 		element("file-button").click();
 		await until(() => !element("library").hidden, "the library");
 		element("library-new").click();
+		await until(() => document.querySelector("dialog.ask-dialog[open]") !== null, "the name question");
+		document.querySelector<HTMLInputElement>("dialog.ask-dialog input")!.value = "Fractions";
+		document.querySelector<HTMLButtonElement>("dialog.ask-dialog button.primary")!.click();
 		await until(() => element("file-name").textContent === "Fractions", "the new worksheet");
 		element("file-button").click();
 		await until(() => document.querySelectorAll("#library-list .entry").length === 1, "the library");
