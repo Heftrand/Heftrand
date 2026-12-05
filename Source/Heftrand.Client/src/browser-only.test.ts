@@ -64,6 +64,8 @@ describe("first start", () => {
 	});
 
 	it("offers to connect GitHub later from the version history", () => {
+		expect(element("sync").title).toBe("Opens the form to connect GitHub, which keeps your worksheets safe and brings them to your other devices");
+
 		element("sync").click();
 
 		expect("popoverOpen" in element("settings").dataset).toBe(true);

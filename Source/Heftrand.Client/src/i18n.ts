@@ -331,6 +331,8 @@ const german: Record<string, string> = {
 	"This storage location already has content. Heftrand can only move the worksheets from this browser into an empty one, so create a new, empty storage location on GitHub.": "Dieser Speicherort hat schon Inhalte. Heftrand kann die Arbeitsblätter aus diesem Browser nur in einen leeren Speicherort übertragen. Lege deshalb auf GitHub einen neuen, leeren Speicherort an.",
 	"Only in this browser": "Nur in diesem Browser",
 	"Connect GitHub": "GitHub verbinden",
+	"Not saved": "Nicht gespeichert",
+	"Opens the form to connect GitHub, which keeps your worksheets safe and brings them to your other devices": "Öffnet das Formular, um GitHub zu verbinden. Dort sind deine Arbeitsblätter sicher und auf deinen anderen Geräten verfügbar",
 	"Your name": "Dein Name",
 	"Your email": "Deine E-Mail-Adresse",
 	"Cancel": "Abbrechen",

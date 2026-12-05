@@ -79,9 +79,13 @@ function setStatus(text: string, tone: Tone) {
 	status.textContent = text;
 	document.body.dataset.sync = tone;
 	element("history-button").title = text;
-	element("status-hint").textContent = tone === "none" ? t("Connect a storage location") : tone === "error" ? t("Not saved on GitHub") : browserOnly ? t("Only in this browser") : "";
+	element("status-hint").textContent = tone === "none" ? t("Connect a storage location") : tone === "error" ? browserOnly ? t("Not saved") : t("Not saved on GitHub") : browserOnly ? t("Only in this browser") : "";
 	element("sync").lastChild!.nodeValue = browserOnly ? t("Connect GitHub") : tone === "error" ? t("Try again") : t("Update now");
+	element("sync").title = browserOnly ? t("Opens the form to connect GitHub, which keeps your worksheets safe and brings them to your other devices") : syncTitle;
 }
+
+/** The tooltip of the page, already translated, for when GitHub is connected. */
+const syncTitle = element("sync").title;
 
 const onlyInThisBrowser = "Your worksheets are only in this browser. Connect GitHub to keep them safe and use them on other devices.";
 
