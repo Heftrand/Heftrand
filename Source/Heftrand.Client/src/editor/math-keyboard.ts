@@ -1,8 +1,8 @@
 import type { VirtualKeyboardLayout } from "mathlive";
 
 /**
- * MathLive's numbers keyboard with a sum and a product key where it has an integral and a "for all" key, as school
- * maths needs those far more often; the integral and the quantifiers stay among the variants of the two keys.
+ * MathLive's numbers keyboard with a sum and a product key where it has the integral and a "for all" key, as school
+ * maths needs them; the integral takes the place of the imaginary unit, which moves among the variants of e.
  */
 export const numbersLayout: VirtualKeyboardLayout = {
 	label: "123",
@@ -18,8 +18,23 @@ export const numbersLayout: VirtualKeyboardLayout = {
 			"[9]",
 			"[/]",
 			"[separator-5]",
-			{ latex: "\\exponentialE", shift: "\\ln", variants: ["\\exp", "\\times 10^{#?}", "\\ln", "\\log_{10}", "\\log", "\\lg", "\\operatorname{lb}"] },
-			{ latex: "\\imaginaryI", variants: ["\\Re", "\\Im", "\\imaginaryJ", "\\Vert #0 \\Vert"] },
+			{ latex: "\\exponentialE", shift: "\\ln", variants: ["\\exp", "\\times 10^{#?}", "\\ln", "\\log_{10}", "\\log", "\\lg", "\\operatorname{lb}", "\\imaginaryI", "\\Re", "\\Im", "\\imaginaryJ", "\\Vert #0 \\Vert"] },
+			{
+				latex: "\\int_{#?}^{#?}",
+				class: "small hide-shift",
+				shift: "\\int",
+				variants: [
+					{ latex: "\\int^{\\infty}_{0}\\!#?\\,\\mathrm{d}x", class: "small" },
+					{ latex: "\\int", class: "small" },
+					{ latex: "\\iint", class: "small" },
+					{ latex: "\\iiint", class: "small" },
+					{ latex: "\\oint", class: "small" },
+					"\\mathrm{d}x",
+					{ latex: "\\dfrac{\\mathrm{d}}{\\mathrm{d} x}", class: "small" },
+					{ latex: "\\frac{\\partial}{\\partial x}", class: "small" },
+					"\\partial",
+				],
+			},
 			{
 				latex: "\\pi",
 				shift: "\\sin",
@@ -55,16 +70,6 @@ export const numbersLayout: VirtualKeyboardLayout = {
 				variants: [
 					{ latex: "\\sum_{i=1}^{n}", class: "small" },
 					"\\sum",
-					{ latex: "\\int^{\\infty}_{0}\\!#?\\,\\mathrm{d}x", class: "small" },
-					{ latex: "\\int_{#?}^{#?}", class: "small" },
-					{ latex: "\\int", class: "small" },
-					{ latex: "\\iint", class: "small" },
-					{ latex: "\\iiint", class: "small" },
-					{ latex: "\\oint", class: "small" },
-					"\\mathrm{d}x",
-					{ latex: "\\dfrac{\\mathrm{d}}{\\mathrm{d} x}", class: "small" },
-					{ latex: "\\frac{\\partial}{\\partial x}", class: "small" },
-					"\\partial",
 				],
 			},
 			{
