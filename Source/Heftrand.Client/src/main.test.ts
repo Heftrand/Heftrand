@@ -503,7 +503,7 @@ describe("deleting", () => {
 		});
 		const entries = () => document.querySelectorAll("#history .history-auto, #history .history-named").length;
 		await remove("Revised copy", true);
-		await until(() => late, "the history of the worksheet opened instead");
+		await until(() => late !== undefined, "the history of the worksheet opened instead");
 		element("undo-button").click();
 		await until(() => element("file-name").textContent === "Revised copy", "the restored worksheet");
 		await until(() => status() === "Saved on GitHub", "the sync");
