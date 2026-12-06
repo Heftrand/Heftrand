@@ -12,7 +12,7 @@
 	--paper-shadow: 0 1px 3px rgb(0 0 0 / 0.15);
 	--hover: #eef1f4;
 	--toolbar-height: 3.5rem;
-	font-family: system-ui, sans-serif;
+	font-family: "Atkinson Hyperlegible Next", system-ui, sans-serif;
 	color: var(--ink);
 }
 
@@ -1900,6 +1900,14 @@ button.primary:hover {
 	box-shadow: var(--paper-shadow);
 	display: flex;
 	flex-direction: column;
+}
+
+.sheet[data-font="andika"] {
+	font-family: Andika, system-ui, sans-serif;
+}
+
+.sheet[data-font="playpen"] {
+	font-family: "Playpen Sans", system-ui, sans-serif;
 }
 
 .sheet-header {

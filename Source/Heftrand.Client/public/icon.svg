@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-	<title>BlattBauer</title>
+	<title>Blattbauer</title>
 	<rect width="512" height="512" rx="112" fill="#ffffff"/>
 	<g transform="translate(67 64) scale(3)">
 		<path fill="#07551b" d="M22 8H74C94 8 108 24 108 43C108 52 104 59 99 64C109 70 115 79 115 91C115 108 102 120 83 120H22C15 120 11 116 11 109V19C11 12 15 8 22 8Z"/>

@@ -21,8 +21,8 @@ export default defineConfig({
 		VitePWA({
 			registerType: "autoUpdate",
 			manifest: {
-				name: "BlattBauer",
-				short_name: "BlattBauer",
+				name: "Blattbauer",
+				short_name: "Blattbauer",
 				description: "Create worksheets, keep them as Markdown in Git and print them as PDF.",
 				theme_color: "#07551b",
 				background_color: "#ffffff",
