@@ -1199,6 +1199,8 @@ describe("self-check", () => {
 
 		expect(parseWorksheet(source).content.content![0].attrs).toMatchObject({ mode: "pool", tasks: "1-3,5" });
 		expect(roundTrip(source)).toBe(source);
+		expect(parseWorksheet(":::selfcheck{seed=3 tasks=2-3}\n\n:::\n").content.content![0].type).toBe("selfCheck");
+		expect(parseWorksheet(":::task\n[[1]]\n:::\n\n:::selfcheck{seed=3 tasks=2-3}\n\n:::\n").content.content![1].type).toBe("selfCheck");
 	});
 
 	it.each([
