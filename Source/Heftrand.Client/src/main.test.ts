@@ -2275,8 +2275,8 @@ describe("header and footer", () => {
 		const menu = element("print-menu");
 		const print = vi.spyOn(window, "print").mockImplementation(() => {});
 		expect(element("print").getAttribute("popovertarget")).toBe("print-menu");
-		expect(menu.querySelector("[name=language], [name=color], [name=footer]")).toBeNull();
-		expect(element("details-panel").querySelectorAll("[name=language], [name=color], [name=footer]").length).toBe(9);
+		expect(menu.querySelector("[name=language], [name=footer]")).toBeNull();
+		expect(element("details-panel").querySelectorAll("[name=language], [name=footer]").length).toBe(2);
 		menu.showPopover();
 
 		element("print-now").click();
@@ -2439,7 +2439,7 @@ describe("header and footer", () => {
 
 	it("writes the subheadline, the header color and the footer into the front matter and shows them", async () => {
 		type(element("subtitle"), "Mathematik · Zahlen · M 7");
-		document.querySelector<HTMLInputElement>("input[name=color][value=blue]")!.click();
+		document.querySelector<HTMLButtonElement>("#header-color-menu [data-header-color=blue]")!.click();
 		type(form.elements.namedItem("footer") as HTMLInputElement, "Seite {page} / {pages}");
 		await until(() => status() === "Saved in this browser", "the save");
 		await saveAndSync();
@@ -2465,10 +2465,34 @@ describe("header and footer", () => {
 	});
 
 	it("removes the color of the header", () => {
-		document.querySelector<HTMLInputElement>("input[name=color][value='']")!.click();
+		document.querySelector<HTMLButtonElement>("#header-color-menu [data-header-color='']")!.click();
 
 		expect(header.dataset.color).toBeUndefined();
 		expect(document.querySelector<HTMLElement>(".sheet")!.dataset.headerColor).toBeUndefined();
+	});
+
+	it("shows the tools of the header while it is selected, with the chosen color and name line pressed", () => {
+		const tools = element("header-tools");
+		const pressed = () => [...tools.querySelectorAll("#header-name-line"), ...element("header-color-menu").querySelectorAll("button")]
+			.filter(button => button.getAttribute("aria-pressed") === "true").map(button => button.id || button.getAttribute("data-header-color"));
+		expect(tools.hidden).toBe(true);
+
+		header.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true }));
+		expect([document.activeElement, tools.hidden]).toEqual([element("title"), false]);
+		expect(pressed()).toEqual([""]);
+
+		document.querySelector<HTMLButtonElement>("#header-color-menu [data-header-color=green]")!.click();
+		element("header-name-line").click();
+		expect(pressed()).toEqual(["header-name-line", "green"]);
+
+		element("subtitle").focus();
+		expect(tools.hidden).toBe(false);
+		element("title").blur();
+		element("subtitle").blur();
+		expect(tools.hidden).toBe(true);
+
+		document.querySelector<HTMLButtonElement>("#header-color-menu [data-header-color='']")!.click();
+		element("header-name-line").click();
 	});
 
 	it("gives the sheet the language of the worksheet, so its words are hyphenated by the right rules", async () => {
@@ -2487,7 +2511,7 @@ describe("header and footer", () => {
 	});
 
 	it("shows a name line in the header and prints it, and starts a new worksheet with it when it was used last", async () => {
-		const toggle = form.elements.namedItem("nameLine") as HTMLInputElement;
+		const toggle = element("header-name-line");
 		toggle.click();
 		await until(() => status() === "Saved in this browser", "the save");
 		await saveAndSync();

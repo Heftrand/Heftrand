@@ -224,6 +224,10 @@ function openSheet(): HTMLElement {
 
 function showPrintDetails() {
 	showSheetLook(openSheet(), meta);
+	element("header-name-line").setAttribute("aria-pressed", String(meta.nameLine === true));
+	for (const button of element("header-color-menu").querySelectorAll<HTMLElement>("button")) {
+		button.setAttribute("aria-pressed", String(button.dataset.headerColor === (meta.color ?? "")));
+	}
 	showFooter(typeof meta.footer === "string" ? meta.footer : "");
 	element("sheet-header").querySelector(".solution-label")!.textContent = t("Solution", {}, sheetLanguage(meta.language));
 }
@@ -1369,6 +1373,51 @@ element("block-duplicate").addEventListener("click", () => selected && duplicate
 element("block-delete").addEventListener("click", () => selected && deleteBlock(editor, selected));
 showTableTools(editor, document.querySelector(".sheet")!, element("table-tools"));
 
+const sheetHeader = element("sheet-header");
+const headerTools = element("header-tools");
+const headerColorMenu = element("header-color-menu");
+/** The header is no block of the editor, so its tools show while the cursor is in its title or subheadline, beside it like the tools of a block. */
+function showHeaderTools(focused: boolean) {
+	headerTools.hidden = !focused;
+	if (focused) {
+		const rect = sheetHeader.getBoundingClientRect();
+		const sheetRect = sheetHeader.closest(".sheet")!.getBoundingClientRect();
+		headerTools.style.left = `${rect.right - sheetRect.left + 6}px`;
+		headerTools.style.top = `${rect.top - sheetRect.top}px`;
+	}
+}
+sheetHeader.addEventListener("focusin", () => showHeaderTools(true));
+sheetHeader.addEventListener("focusout", event => showHeaderTools(sheetHeader.contains(event.relatedTarget as Node | null)));
+window.addEventListener("resize", () => showHeaderTools(sheetHeader.contains(document.activeElement)));
+/** A click beside the inputs selects the header too, as it does a block. */
+sheetHeader.addEventListener("mousedown", event => {
+	if (!(event.target instanceof HTMLInputElement)) {
+		event.preventDefault();
+		title.focus();
+	}
+});
+/** Remembers the header for the next new worksheet, as a teacher mostly keeps one look. */
+function setHeaderLook(key: "color" | "nameLine", value: string | true | undefined) {
+	if (value === undefined) {
+		delete meta[key];
+	} else {
+		meta[key] = value;
+	}
+	localStorage.setItem(key === "color" ? headerColorKey : nameLineKey, value === undefined ? "" : String(value));
+	showPrintDetails();
+	changed();
+}
+for (const button of [element("header-color"), element("header-name-line"), ...headerColorMenu.querySelectorAll<HTMLElement>("button")]) {
+	button.addEventListener("mousedown", event => event.preventDefault());
+}
+for (const button of headerColorMenu.querySelectorAll<HTMLElement>("button")) {
+	button.addEventListener("click", () => {
+		setHeaderLook("color", button.dataset.headerColor || undefined);
+		headerColorMenu.hidePopover();
+	});
+}
+element("header-name-line").addEventListener("click", () => setHeaderLook("nameLine", meta.nameLine === true ? undefined : true));
+
 setImageSource(async path => repository && await queue(() => repository!.readBinary(path.slice(1))));
 setStampCardSource(file => queue(async () => {
 	const folder = folderOf(file);
@@ -1677,12 +1726,6 @@ onDetailChange(key => {
 		void moveTo(detailFolder());
 	} else {
 		applyDetail(meta, key);
-		if (key === "color") {
-			localStorage.setItem(headerColorKey, String(meta.color ?? ""));
-		}
-		if (key === "nameLine") {
-			localStorage.setItem(nameLineKey, meta.nameLine ? "true" : "");
-		}
 		showPrintDetails();
 		if (key === "language") {
 			// The grading scale reads the sheet language from the page, so it needs a new state to show it.
