@@ -2616,7 +2616,7 @@ describe("new storage location", () => {
 		await until(() => element("file-name").textContent === "First Steps", "opening the getting started worksheet");
 
 		expect(server.show("fresh", "first-steps.md")).toBe(gettingStarted("en").markdown);
-		expect(document.querySelector("main .ProseMirror")!.textContent).toContain("This worksheet shows you how Heftrand works");
+		expect(document.querySelector("main .ProseMirror")!.textContent).toContain("This worksheet shows you how BlattBauer works");
 		expect(element("start").hidden).toBe(true);
 	});
 });

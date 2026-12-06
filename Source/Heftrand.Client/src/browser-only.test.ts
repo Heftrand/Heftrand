@@ -50,7 +50,7 @@ describe("first start", () => {
 		expect(element("status-hint").textContent).toBe("Only in this browser");
 		expect(element("sync").textContent).toBe("Connect GitHub");
 		await until(() => element("file-name").textContent === "First Steps", "the getting started worksheet");
-		expect(document.querySelector(".ProseMirror")!.textContent).toContain("This worksheet shows you how Heftrand works");
+		expect(document.querySelector(".ProseMirror")!.textContent).toContain("This worksheet shows you how BlattBauer works");
 
 		element("file-button").click();
 		await until(() => !element("library").hidden, "the library");

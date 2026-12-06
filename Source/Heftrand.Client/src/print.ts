@@ -175,7 +175,7 @@ export function showHeaders(sheets: HTMLElement[], footers: string[] = []) {
 			font: getComputedStyle(header).fontFamily,
 			ink: variable("--ink"),
 			muted: variable("--muted"),
-			accent: variable("--accent"),
+			accent: variable("--sheet-accent"),
 		}, measureText, footers[index]);
 	}).join("\n");
 }

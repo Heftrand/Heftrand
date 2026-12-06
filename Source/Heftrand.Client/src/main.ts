@@ -2033,7 +2033,7 @@ element("connection-cancel").addEventListener("click", () => {
 	element(settings?.url ? "edit-connection" : settings ? "connect-later" : "connect-github").focus();
 });
 element("try-first").addEventListener("click", () => {
-	const settings: Settings = { url: "", token: "", name: "Heftrand", email: "" };
+	const settings: Settings = { url: "", token: "", name: "BlattBauer", email: "" };
 	localStorage.setItem(settingsKey, JSON.stringify(settings));
 	settingsPanel.hidePopover();
 	void connect(settings);
@@ -2073,7 +2073,7 @@ settingsForm.addEventListener("submit", async event => {
 	try {
 		await Repository.check(settings);
 		if (browserOnly && (await repository!.listWorksheets()).length > 0 && !await Repository.isEmpty(settings)) {
-			error.textContent = t("This storage location already has content. Heftrand can only move the worksheets from this browser into an empty one, so create a new, empty storage location on GitHub.");
+			error.textContent = t("This storage location already has content. BlattBauer can only move the worksheets from this browser into an empty one, so create a new, empty storage location on GitHub.");
 			return;
 		}
 	} catch (failure) {
