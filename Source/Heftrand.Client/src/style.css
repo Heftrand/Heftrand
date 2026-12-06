@@ -2971,6 +2971,11 @@ button > .stars {
 	border-radius: 4px;
 }
 
+/** The editor keeps its cursor while the header is selected, so only one toolbar shows what is selected. */
+.sheet:has(> .sheet-header:focus-within) :is(#block-tools, #table-tools) {
+	display: none;
+}
+
 .drop-indicator {
 	position: absolute;
 	height: 3px;
