@@ -89,13 +89,9 @@ button:hover {
 }
 
 .brand {
-	margin-right: 0.5rem;
 	padding: 0.25rem 0.4rem;
 	border-color: transparent;
 	background: transparent;
-	font-size: 1rem;
-	font-weight: bold;
-	color: var(--ink);
 }
 
 .brand-icon {
@@ -179,7 +175,6 @@ button:hover {
 }
 
 @media (max-width: 760px) {
-	.brand-name,
 	.wide-only {
 		display: none;
 	}
