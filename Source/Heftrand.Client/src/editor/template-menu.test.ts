@@ -46,12 +46,15 @@ describe("template menu", () => {
 		expect(texts(".template-list > *")).toEqual(["Shapes", "Triangle", "Right triangle", "Angles", "Angle", "Charts", "Bar chart"]);
 	});
 
-	it("finds templates by their keywords and their translated names and groups, and Enter inserts the first one found", () => {
+	it("finds templates by their keywords, their English and translated names and their groups, and Enter inserts the first one found", () => {
 		type("pythagoras");
 		expect(texts(".template-list .template")).toEqual(["Right triangle"]);
 
 		setLanguage("de");
 		open();
+		type("triangle");
+		expect(texts(".template-list .template")).toEqual(["Dreieck", "Rechtwinkliges Dreieck"]);
+
 		type("säulen");
 		expect(texts(".template-list .template")).toEqual(["Säulendiagramm"]);
 		expect(menu.querySelector(".template-list small")!.textContent).toBe("Diagramme");

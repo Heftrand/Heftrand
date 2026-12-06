@@ -15,8 +15,8 @@ const startGroup = "Start empty";
 const recentCount = 3;
 
 /**
- * Fills the popover with a search, the templates used last and all templates by group. The search matches names, groups and
- * keywords. Enter in the search inserts the first template found, and the arrow keys go through the templates in order and
+ * Fills the popover with a search, the templates used last and all templates by group. The search matches names, in English
+ * and in the chosen language, groups and keywords. Enter in the search inserts the first template found, and the arrow keys go through the templates in order and
  * back up into the search. Each time the menu opens, the search starts empty and has the focus.
  */
 export function enableTemplateMenu(menu: HTMLElement, templates: Template[], placeholder: string, insert: (content: JSONContent) => void) {
@@ -60,7 +60,7 @@ export function enableTemplateMenu(menu: HTMLElement, templates: Template[], pla
 	};
 	const show = () => {
 		const query = search.value.trim().toLowerCase();
-		const found = templates.filter(template => [t(template.name), t(template.group), template.keywords].join(" ").toLowerCase().includes(query));
+		const found = templates.filter(template => [template.name, t(template.name), t(template.group), template.keywords].join(" ").toLowerCase().includes(query));
 		const starts = found.filter(template => template.group === startGroup);
 		const others = found.filter(template => template.group !== startGroup);
 		const row = document.createElement("div");
