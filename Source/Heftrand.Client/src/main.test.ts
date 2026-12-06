@@ -1695,20 +1695,26 @@ describe("blocks menu", () => {
 		expect(element("block-points").hidden).toBe(true);
 	});
 
-	it("shows the total points of all tasks in the sheet header and hides it while no task has points", () => {
+	it("shows the total points of all tasks in the sheet header once turned on, and hides it while no task has points", () => {
 		const total = element("points-total");
-		editor.commands.setContent([{ type: "task", content: [{ type: "paragraph", content: [{ type: "text", text: "Do it." }] }] }]);
-		expect(total.hidden).toBe(true);
-
+		const toggle = element("header-points-total");
 		editor.commands.setContent([
 			{ type: "task", attrs: { points: 1 }, content: [{ type: "paragraph", content: [{ type: "text", text: "First." }] }] },
 			{ type: "task", content: [{ type: "paragraph", content: [{ type: "text", text: "Second." }] }] },
 		]);
-		expect(total.hidden).toBe(false);
-		expect(total.textContent).toBe("Total: 1 point");
+		expect([total.hidden, toggle.getAttribute("aria-pressed")]).toEqual([true, "false"]);
+
+		toggle.click();
+		expect([total.hidden, total.textContent, toggle.getAttribute("aria-pressed")]).toEqual([false, "Total: 1 point", "true"]);
 
 		editor.view.dom.querySelectorAll<HTMLButtonElement>(".task-points-add")[1].click();
 		expect(total.textContent).toBe("Total: 2 points");
+
+		editor.commands.setContent([{ type: "task", content: [{ type: "paragraph", content: [{ type: "text", text: "Do it." }] }] }]);
+		expect(total.hidden).toBe(true);
+
+		toggle.click();
+		expect(localStorage.getItem("heftrand.pointsTotal")).toBe("");
 	});
 
 	it("gives a task a title from the block tools and hides the button once it has one", () => {
